@@ -10,6 +10,8 @@
       this.safeY = startY;
       this.radius = 14;
       this.speed = 235;
+      this.accelRate = 18;
+      this.decelRate = 22;
       this.maxEnergy = 100;
       this.energy = 100;
       this.vx = 0;
@@ -32,26 +34,41 @@
       this.safeRecordTimer = 0;
     }
 
-    update(dt, keys, level, isSafePosition) {
-      let ix = 0;
-      let iy = 0;
+    update(dt, keys, level, isSafePosition, virtualInput = null) {
+      let ix = virtualInput ? virtualInput.x : 0;
+      let iy = virtualInput ? virtualInput.y : 0;
       if (keys["KeyW"] || keys["ArrowUp"]) iy -= 1;
       if (keys["KeyS"] || keys["ArrowDown"]) iy += 1;
       if (keys["KeyA"] || keys["ArrowLeft"]) ix -= 1;
       if (keys["KeyD"] || keys["ArrowRight"]) ix += 1;
 
-      if (ix !== 0 && iy !== 0) {
-        const inv = 1 / Math.SQRT2;
-        ix *= inv;
-        iy *= inv;
+      const mag = Math.hypot(ix, iy);
+      if (mag > 1e-4) {
+        if (mag > 1 || (Math.abs(ix) > 0 && Math.abs(iy) > 0)) {
+          ix /= mag;
+          iy /= mag;
+        }
+      } else {
+        ix = 0;
+        iy = 0;
       }
 
-      this.vx = ix * this.speed;
-      this.vy = iy * this.speed;
+      const targetVx = ix * this.speed;
+      const targetVy = iy * this.speed;
+      const hasInput = ix !== 0 || iy !== 0;
+      const blend = Math.min(1, dt * (hasInput ? this.accelRate : this.decelRate));
+      this.vx += (targetVx - this.vx) * blend;
+      this.vy += (targetVy - this.vy) * blend;
 
-      if (ix !== 0 || iy !== 0) {
+      if (Math.abs(this.vx) < 0.5 && !hasInput) this.vx = 0;
+      if (Math.abs(this.vy) < 0.5 && !hasInput) this.vy = 0;
+
+      if (hasInput) {
         this.facingAngle = Math.atan2(iy, ix);
-        this.walkCycle += dt * 11;
+      }
+      const speedRatio = Math.hypot(this.vx, this.vy) / this.speed;
+      if (speedRatio > 0.05) {
+        this.walkCycle += dt * (4 + 7 * speedRatio);
       }
 
       const targetX = this.x + this.vx * dt;
@@ -63,11 +80,11 @@
       } else {
         // Axis-separated sliding before fallback constraint
         let moved = false;
-        if (ix !== 0 && level.isPointWalkable(targetX, this.y, this.radius)) {
+        if (Math.abs(this.vx) > 0.01 && level.isPointWalkable(targetX, this.y, this.radius)) {
           this.x = targetX;
           moved = true;
         }
-        if (iy !== 0 && level.isPointWalkable(this.x, targetY, this.radius)) {
+        if (Math.abs(this.vy) > 0.01 && level.isPointWalkable(this.x, targetY, this.radius)) {
           this.y = targetY;
           moved = true;
         }
