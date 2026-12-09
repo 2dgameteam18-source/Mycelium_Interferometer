@@ -142,7 +142,10 @@
     showScreen(state) {
       for (const key of Object.keys(this.screens)) {
         const el = this.screens[key];
-        if (el) el.classList.toggle("active", key === state);
+        if (!el) continue;
+        const isActive = key === state;
+        el.classList.toggle("active", isActive);
+        el.setAttribute("aria-hidden", String(!isActive));
       }
 
       const showHud = state === "PLAYING" || state === "PAUSED";
@@ -151,6 +154,16 @@
       const bgCanvas = document.getElementById("menu-bg-canvas");
       if (bgCanvas) {
         bgCanvas.style.opacity = state === "PLAYING" || state === "PAUSED" ? "0.2" : "1";
+      }
+
+      // Prevent SPACE/ENTER from re-triggering focused HUD buttons during active play
+      if (state === "PLAYING") {
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+      } else if (this.screens[state]) {
+        const primaryBtn = this.screens[state].querySelector("button");
+        if (primaryBtn) primaryBtn.focus({ preventScroll: true });
       }
     }
 

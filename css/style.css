@@ -894,6 +894,30 @@ kbd {
   color: var(--text-main);
 }
 
+.btn:focus-visible,
+.hud-btn:focus-visible,
+.hud-icon-btn:focus-visible,
+.touch-btn:focus-visible,
+.touch-action-btn:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
+  box-shadow: 0 0 18px var(--glow-emerald);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-emblem,
+  .hud-banner,
+  #emp-distortion-overlay.active {
+    animation: none !important;
+  }
+  .screen-overlay,
+  .btn,
+  .energy-bar-fill,
+  .progress-bar-fill {
+    transition: none !important;
+  }
+}
+
 /* 6. Responsive Adjustments */
 @media (max-width: 1024px) {
   .hud {

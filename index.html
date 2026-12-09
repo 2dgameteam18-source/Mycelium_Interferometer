@@ -27,7 +27,7 @@
         <div class="hud-card hud-level-card">
           <div class="hud-label">SECTOR</div>
           <div id="hud-level-name" class="hud-value glow-cyan">LEVEL 1: THE AWAKENING NETWORK</div>
-          <div id="hud-objective" class="hud-sub">Align switches to cancel destructive interference</div>
+          <div id="hud-objective" class="hud-sub" aria-live="polite">Align switches to cancel destructive interference</div>
         </div>
 
         <div class="hud-card hud-metrics-card">
@@ -72,7 +72,7 @@
       </div>
 
       <!-- Dynamic Event / Warning Banner -->
-      <div id="hud-banner" class="hud-banner hidden"></div>
+      <div id="hud-banner" class="hud-banner hidden" role="status" aria-live="polite"></div>
 
       <!-- Mobile / Touch Controls -->
       <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
@@ -140,7 +140,7 @@
     </section>
 
     <!-- ==================== HOW TO PLAY SCREEN ==================== -->
-    <section id="screen-how-to-play" class="screen-overlay" aria-labelledby="how-title">
+    <section id="screen-how-to-play" class="screen-overlay" role="dialog" aria-modal="true" aria-labelledby="how-title">
       <div class="modal-card modal-wide">
         <header class="modal-header">
           <h2 id="how-title">HOW TO PLAY</h2>
@@ -185,7 +185,7 @@
     </section>
 
     <!-- ==================== CONTROLS SCREEN ==================== -->
-    <section id="screen-controls" class="screen-overlay" aria-labelledby="controls-title">
+    <section id="screen-controls" class="screen-overlay" role="dialog" aria-modal="true" aria-labelledby="controls-title">
       <div class="modal-card">
         <header class="modal-header">
           <h2 id="controls-title">CONTROLS</h2>
@@ -238,7 +238,7 @@
     </section>
 
     <!-- ==================== PAUSE MENU ==================== -->
-    <section id="screen-pause" class="screen-overlay" aria-labelledby="pause-title">
+    <section id="screen-pause" class="screen-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
       <div class="modal-card modal-compact">
         <header class="modal-header">
           <h2 id="pause-title">PAUSED</h2>
@@ -255,7 +255,7 @@
     </section>
 
     <!-- ==================== LEVEL 1 COMPLETE SCREEN ==================== -->
-    <section id="screen-level-complete" class="screen-overlay" aria-labelledby="level-complete-title">
+    <section id="screen-level-complete" class="screen-overlay" role="dialog" aria-modal="true" aria-labelledby="level-complete-title">
       <div class="modal-card">
         <div class="status-pill emerald">SECTOR 1 COMPLETE</div>
         <h2 id="level-complete-title" class="victory-heading glow-emerald">NETWORK STABILIZED!</h2>
@@ -268,7 +268,7 @@
     </section>
 
     <!-- ==================== FINAL VICTORY SCREEN ==================== -->
-    <section id="screen-victory" class="screen-overlay" aria-labelledby="victory-title">
+    <section id="screen-victory" class="screen-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
       <div class="modal-card modal-wide">
         <div class="status-pill cyan">ALL 2 SECTORS COMPLETED</div>
         <h2 id="victory-title" class="victory-heading glow-cyan">THE MYCELIUM IS RESTORED!</h2>
@@ -282,7 +282,7 @@
     </section>
 
     <!-- ==================== GAME OVER SCREEN ==================== -->
-    <section id="screen-gameover" class="screen-overlay" aria-labelledby="gameover-title">
+    <section id="screen-gameover" class="screen-overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
       <div class="modal-card modal-compact">
         <div class="status-pill crimson">BIO-ENERGY DEPLETED</div>
         <h2 id="gameover-title" class="victory-heading glow-crimson">NETWORK COLLAPSED</h2>
