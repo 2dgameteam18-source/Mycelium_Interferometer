@@ -61,10 +61,10 @@
     _bindButtons() {
       const bindings = [
         ["btn-play", () => this.handlers.onPlay()],
-        ["btn-how-to-play", () => this.showScreen("HOW_TO_PLAY")],
-        ["btn-controls", () => this.showScreen("CONTROLS")],
-        ["btn-how-back", () => this.showScreen("MENU")],
-        ["btn-controls-back", () => this.showScreen("MENU")],
+        ["btn-how-to-play", () => this.handlers.onOpenScreen("HOW_TO_PLAY")],
+        ["btn-controls", () => this.handlers.onOpenScreen("CONTROLS")],
+        ["btn-how-back", () => this.handlers.onOpenScreen("MENU")],
+        ["btn-controls-back", () => this.handlers.onOpenScreen("MENU")],
         ["hud-pause-btn", () => this.handlers.onPauseToggle()],
         ["btn-resume", () => this.handlers.onPauseToggle()],
         ["btn-pause-restart", () => this.handlers.onRestartLevel()],
@@ -159,6 +159,15 @@
         this.soundBtns[2].textContent = icon;
         this.soundBtns[2].setAttribute("aria-pressed", String(enabled));
       }
+    }
+
+    resetHUDCache() {
+      this._hudCache.switchesSignature = "";
+      this._hudCache.levelName = "";
+      this._hudCache.objective = "";
+      this._hudCache.empVisible = null;
+      this._switchPillMap.clear();
+      if (this.hudSwitches) this.hudSwitches.innerHTML = "";
     }
 
     showScreen(state) {

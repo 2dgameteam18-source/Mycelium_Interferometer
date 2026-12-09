@@ -74,6 +74,7 @@
         onMainMenu: () => this.goToMainMenu(),
         onNextLevel: () => this.startLevel(2),
         onToggleSound: () => this.toggleSound(),
+        onOpenScreen: (screen) => this._setState(screen),
         onTouchMove: (x, y) => {
           this.virtualInput.x = x;
           this.virtualInput.y = y;
@@ -87,7 +88,7 @@
       });
 
       this.ui.updateSoundButtons(this.audio.enabled);
-      this.ui.showScreen("MENU");
+      this._setState(GAME_STATES.MENU);
       this._bindInputs();
 
       // Preload Level 1 backdrop behind menu
@@ -130,6 +131,17 @@
       document.addEventListener("visibilitychange", this._onVisibilityChange);
     }
 
+    _setState(nextState) {
+      if (!GAME_STATES[nextState]) return;
+      this.state = nextState;
+      if (nextState !== GAME_STATES.PLAYING) {
+        this.keys = {};
+        this.virtualInput.x = 0;
+        this.virtualInput.y = 0;
+      }
+      this.ui.showScreen(nextState);
+    }
+
     _handleKeyAction(code) {
       if (code === "KeyM") {
         this.toggleSound();
@@ -143,8 +155,7 @@
           code === "Escape" &&
           (this.state === GAME_STATES.HOW_TO_PLAY || this.state === GAME_STATES.CONTROLS)
         ) {
-          this.state = GAME_STATES.MENU;
-          this.ui.showScreen(GAME_STATES.MENU);
+          this._setState(GAME_STATES.MENU);
         }
         return;
       }
@@ -244,9 +255,9 @@
       }
       this._lastFrame = performance.now();
       this.ui.clearBanner();
+      this.ui.resetHUDCache();
       this._setupLevel(levelNumber);
-      this.state = "PLAYING";
-      this.ui.showScreen("PLAYING");
+      this._setState(GAME_STATES.PLAYING);
       this.ui.updateHUD({
         level: this.level,
         player: this.player,
@@ -262,26 +273,21 @@
     }
 
     togglePause() {
-      if (this.state === "PLAYING") {
-        this.state = "PAUSED";
-        this.keys = {};
+      if (this.state === GAME_STATES.PLAYING) {
         this.audio.setMusicDucked(true);
-        this.ui.showScreen("PAUSED");
-      } else if (this.state === "PAUSED") {
-        this.state = "PLAYING";
+        this._setState(GAME_STATES.PAUSED);
+      } else if (this.state === GAME_STATES.PAUSED) {
         this._lastFrame = performance.now();
         this.audio.setMusicDucked(false);
-        this.ui.showScreen("PLAYING");
+        this._setState(GAME_STATES.PLAYING);
       }
     }
 
     goToMainMenu() {
-      this.keys = {};
-      this.state = "MENU";
       this.audio.setMusicDucked(true);
       this.effects.resetTransient();
       this.ui.clearBanner();
-      this.ui.showScreen("MENU");
+      this._setState(GAME_STATES.MENU);
     }
 
     handleSwitchInteract() {
@@ -379,17 +385,17 @@
     }
 
     _triggerGameOver(reason) {
-      this.state = "GAME_OVER";
-      this.keys = {};
+      if (this.state === GAME_STATES.GAME_OVER) return;
       this.audio.setMusicDucked(true);
       this.effects.resetTransient();
       this.ui.clearBanner();
+      this._setState(GAME_STATES.GAME_OVER);
       this.ui.showGameOver(reason);
     }
 
     _completeCurrentLevel() {
+      if (this.state !== GAME_STATES.PLAYING) return;
       this.audio.playLevelComplete();
-      this.keys = {};
 
       this.campaignStats.totalTime += this.levelTime;
       this.campaignStats.totalInteractions += this.switchSystem.totalInteractions;
@@ -397,7 +403,7 @@
       this.campaignStats.empPulses += this.empPulses;
 
       if (this.currentLevelNumber === 1) {
-        this.state = "LEVEL_COMPLETE";
+        this._setState(GAME_STATES.LEVEL_COMPLETE);
         this.ui.showLevel1Complete({
           time: this.levelTime,
           energy: this.player.energy,
@@ -405,7 +411,7 @@
           ripples: this.destructiveRipples
         });
       } else {
-        this.state = "VICTORY";
+        this._setState(GAME_STATES.VICTORY);
         this.ui.showFinalVictory({
           totalTime: this.campaignStats.totalTime,
           finalEnergy: this.player.energy,
