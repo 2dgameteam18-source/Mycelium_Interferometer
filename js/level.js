@@ -950,11 +950,25 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
+        // Dual-phase interference arc preview when 2 waves arrive
+        if (info && info.phases.length >= 2) {
+          const arcR = node.radius + 7;
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = aligned ? "rgba(16, 255, 176, 0.78)" : "rgba(255, 62, 108, 0.78)";
+          const spin = time * (aligned ? 1.4 : -3.2);
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, arcR, spin, spin + Math.PI * 0.45);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, arcR, spin + Math.PI, spin + Math.PI * 1.45);
+          ctx.stroke();
+        }
+
         // Status label & incoming phases
         ctx.fillStyle = "#e6fbff";
         ctx.font = "bold 11px Consolas, monospace";
         ctx.textAlign = "center";
-        ctx.fillText(node.id, node.x, node.y - node.radius - 10);
+        ctx.fillText(node.id, node.x, node.y - node.radius - 12);
 
         if (info && info.phases.length > 0) {
           const phaseText = info.phases.map((p) => `${p}°`).join(" vs ");
@@ -969,7 +983,9 @@
 
         const statusSub = stabilized
           ? "✓ STABILIZED"
-          : (aligned ? "SYNCED (PRESS SPACE)" : (clashing ? "✕ CLASH!" : "AWAITING 2 WAVES"));
+          : (aligned
+            ? "SYNCED (PRESS SPACE)"
+            : (clashing ? `✕ CLASH (Δ${info.phaseDelta}°)` : "AWAITING 2 WAVES"));
         ctx.fillStyle = stabilized ? "#10ffb0" : (aligned ? "#7affdc" : (clashing ? "#ff7a99" : "#90c2d4"));
         ctx.font = "bold 9.5px Segoe UI, sans-serif";
         ctx.fillText(statusSub, node.x, node.y + node.radius + 15);
