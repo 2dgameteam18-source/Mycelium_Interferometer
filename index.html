@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mycelium Interferometer — a 2D top-down bioluminescent wave-interference action-puzzle game built with HTML5 Canvas and Web Audio API.">
+  <meta name="theme-color" content="#03090f">
   <title>MYCELIUM INTERFEROMETER</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="game-shell">
+  <main id="game-shell">
     <!-- Animated Fungal Menu Backdrop Canvas -->
     <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
 
     <!-- Main Gameplay Canvas -->
-    <canvas id="game-canvas" width="1100" height="680"></canvas>
+    <canvas id="game-canvas" width="1100" height="680" aria-label="Mycelium Interferometer game cavern"></canvas>
 
     <!-- EMP Screen Distortion Overlay -->
     <div id="emp-distortion-overlay" aria-hidden="true"></div>
@@ -20,8 +22,8 @@
     <div id="hazard-flash-overlay" aria-hidden="true"></div>
 
     <!-- ==================== GAMEPLAY HUD ==================== -->
-    <div id="hud" class="hud hidden">
-      <div class="hud-top">
+    <section id="hud" class="hud hidden" aria-label="Game HUD">
+      <header class="hud-top">
         <div class="hud-card hud-level-card">
           <div class="hud-label">SECTOR</div>
           <div id="hud-level-name" class="hud-value glow-cyan">LEVEL 1: THE AWAKENING NETWORK</div>
@@ -52,10 +54,10 @@
         </div>
 
         <div class="hud-card hud-actions-card">
-          <button id="hud-sound-btn" class="hud-icon-btn" type="button" title="Toggle Sound">🔊</button>
+          <button id="hud-sound-btn" class="hud-icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
           <button id="hud-pause-btn" class="hud-btn" type="button">⏸ PAUSE</button>
         </div>
-      </div>
+      </header>
 
       <!-- Switch & EMP Status Row -->
       <div class="hud-secondary">
@@ -73,16 +75,16 @@
       <div id="hud-banner" class="hud-banner hidden"></div>
 
       <!-- In-Game Controls Strip -->
-      <div class="hud-controls-strip">
+      <footer class="hud-controls-strip" aria-label="Keyboard controls">
         <span><kbd>WASD</kbd> / <kbd>ARROWS</kbd> Move</span>
         <span><kbd>E</kbd> Rotate Splitter</span>
         <span><kbd>SPACE</kbd> Activate Interferometer</span>
         <span><kbd>ESC</kbd> Pause</span>
-      </div>
-    </div>
+      </footer>
+    </section>
 
     <!-- ==================== MAIN MENU ==================== -->
-    <div id="screen-menu" class="screen-overlay active">
+    <section id="screen-menu" class="screen-overlay active" aria-labelledby="menu-title">
       <div class="menu-panel">
         <div class="logo-emblem" aria-hidden="true">
           <svg viewBox="0 0 120 120" class="emblem-svg">
@@ -105,25 +107,25 @@
         </div>
 
         <div class="title-kicker">SUBTERRANEAN WAVE PUZZLE</div>
-        <h1 class="game-title">MYCELIUM<br><span>INTERFEROMETER</span></h1>
+        <h1 id="menu-title" class="game-title">MYCELIUM<br><span>INTERFEROMETER</span></h1>
         <p class="game-subtitle">Restore the Underground Network</p>
 
-        <div class="menu-buttons">
+        <nav class="menu-buttons" aria-label="Main menu">
           <button id="btn-play" class="btn btn-primary" type="button">PLAY GAME</button>
           <button id="btn-how-to-play" class="btn btn-secondary" type="button">HOW TO PLAY</button>
           <button id="btn-controls" class="btn btn-secondary" type="button">CONTROLS</button>
           <button id="btn-sound-toggle" class="btn btn-ghost" type="button">SOUND: ON</button>
-        </div>
+        </nav>
       </div>
-    </div>
+    </section>
 
     <!-- ==================== HOW TO PLAY SCREEN ==================== -->
-    <div id="screen-how-to-play" class="screen-overlay">
+    <section id="screen-how-to-play" class="screen-overlay" aria-labelledby="how-title">
       <div class="modal-card modal-wide">
-        <div class="modal-header">
-          <h2>HOW TO PLAY</h2>
+        <header class="modal-header">
+          <h2 id="how-title">HOW TO PLAY</h2>
           <span class="modal-tag">FIELD GUIDE</span>
-        </div>
+        </header>
         <div class="how-grid">
           <div class="how-item">
             <div class="how-icon cyan">🌿</div>
@@ -156,19 +158,19 @@
             <p>Activating the Interferometer with mismatched waves triggers a damaging destructive ripple. Once all points are harmonized, the Exit Portal awakens!</p>
           </div>
         </div>
-        <div class="modal-footer">
+        <footer class="modal-footer">
           <button id="btn-how-back" class="btn btn-primary" type="button">BACK TO MENU</button>
-        </div>
+        </footer>
       </div>
-    </div>
+    </section>
 
     <!-- ==================== CONTROLS SCREEN ==================== -->
-    <div id="screen-controls" class="screen-overlay">
+    <section id="screen-controls" class="screen-overlay" aria-labelledby="controls-title">
       <div class="modal-card">
-        <div class="modal-header">
-          <h2>CONTROLS</h2>
+        <header class="modal-header">
+          <h2 id="controls-title">CONTROLS</h2>
           <span class="modal-tag">INPUT MAP</span>
-        </div>
+        </header>
         <table class="controls-table">
           <tbody>
             <tr>
@@ -201,19 +203,19 @@
             </tr>
           </tbody>
         </table>
-        <div class="modal-footer">
+        <footer class="modal-footer">
           <button id="btn-controls-back" class="btn btn-primary" type="button">BACK TO MENU</button>
-        </div>
+        </footer>
       </div>
-    </div>
+    </section>
 
     <!-- ==================== PAUSE MENU ==================== -->
-    <div id="screen-pause" class="screen-overlay">
+    <section id="screen-pause" class="screen-overlay" aria-labelledby="pause-title">
       <div class="modal-card modal-compact">
-        <div class="modal-header">
-          <h2>PAUSED</h2>
+        <header class="modal-header">
+          <h2 id="pause-title">PAUSED</h2>
           <span class="modal-tag">STASIS FIELD</span>
-        </div>
+        </header>
         <p class="modal-desc">Hyphae wave simulation suspended.</p>
         <div class="menu-buttons">
           <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
@@ -222,26 +224,26 @@
           <button id="btn-pause-menu" class="btn btn-danger" type="button">MAIN MENU</button>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- ==================== LEVEL 1 COMPLETE SCREEN ==================== -->
-    <div id="screen-level-complete" class="screen-overlay">
+    <section id="screen-level-complete" class="screen-overlay" aria-labelledby="level-complete-title">
       <div class="modal-card">
         <div class="status-pill emerald">SECTOR 1 COMPLETE</div>
-        <h2 class="victory-heading glow-emerald">NETWORK STABILIZED!</h2>
+        <h2 id="level-complete-title" class="victory-heading glow-emerald">NETWORK STABILIZED!</h2>
         <p class="modal-desc">Destructive ripples neutralized. The awakening chamber glows in harmonic equilibrium.</p>
         <div id="level1-stats" class="stats-grid"></div>
         <div class="menu-buttons">
           <button id="btn-continue-level2" class="btn btn-primary" type="button">CONTINUE TO LEVEL 2</button>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- ==================== FINAL VICTORY SCREEN ==================== -->
-    <div id="screen-victory" class="screen-overlay">
+    <section id="screen-victory" class="screen-overlay" aria-labelledby="victory-title">
       <div class="modal-card modal-wide">
         <div class="status-pill cyan">ALL 2 SECTORS COMPLETED</div>
-        <h2 class="victory-heading glow-cyan">THE MYCELIUM IS RESTORED!</h2>
+        <h2 id="victory-title" class="victory-heading glow-cyan">THE MYCELIUM IS RESTORED!</h2>
         <p class="modal-desc">Every underground interference point is harmonized and the fungal network pulses with pure bioluminescent life.</p>
         <div id="final-stats" class="stats-grid"></div>
         <div class="menu-buttons horizontal">
@@ -249,21 +251,21 @@
           <button id="btn-victory-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- ==================== GAME OVER SCREEN ==================== -->
-    <div id="screen-gameover" class="screen-overlay">
+    <section id="screen-gameover" class="screen-overlay" aria-labelledby="gameover-title">
       <div class="modal-card modal-compact">
         <div class="status-pill crimson">BIO-ENERGY DEPLETED</div>
-        <h2 class="victory-heading glow-crimson">NETWORK COLLAPSED</h2>
+        <h2 id="gameover-title" class="victory-heading glow-crimson">NETWORK COLLAPSED</h2>
         <p id="gameover-reason" class="modal-desc">Your bioluminescence faded inside the unstable hyphae.</p>
         <div class="menu-buttons">
           <button id="btn-retry-level" class="btn btn-primary" type="button">RESTART LEVEL</button>
           <button id="btn-gameover-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script src="js/effects.js"></script>
   <script src="js/level.js"></script>
