@@ -41,23 +41,27 @@
     }
 
     _bindButtons() {
-      document.getElementById("btn-play").addEventListener("click", () => this.handlers.onPlay());
-      document.getElementById("btn-how-to-play").addEventListener("click", () => this.showScreen("HOW_TO_PLAY"));
-      document.getElementById("btn-controls").addEventListener("click", () => this.showScreen("CONTROLS"));
-      document.getElementById("btn-how-back").addEventListener("click", () => this.showScreen("MENU"));
-      document.getElementById("btn-controls-back").addEventListener("click", () => this.showScreen("MENU"));
+      const bindings = [
+        ["btn-play", () => this.handlers.onPlay()],
+        ["btn-how-to-play", () => this.showScreen("HOW_TO_PLAY")],
+        ["btn-controls", () => this.showScreen("CONTROLS")],
+        ["btn-how-back", () => this.showScreen("MENU")],
+        ["btn-controls-back", () => this.showScreen("MENU")],
+        ["hud-pause-btn", () => this.handlers.onPauseToggle()],
+        ["btn-resume", () => this.handlers.onPauseToggle()],
+        ["btn-pause-restart", () => this.handlers.onRestartLevel()],
+        ["btn-pause-menu", () => this.handlers.onMainMenu()],
+        ["btn-continue-level2", () => this.handlers.onNextLevel()],
+        ["btn-play-again", () => this.handlers.onPlay()],
+        ["btn-victory-menu", () => this.handlers.onMainMenu()],
+        ["btn-retry-level", () => this.handlers.onRestartLevel()],
+        ["btn-gameover-menu", () => this.handlers.onMainMenu()]
+      ];
 
-      document.getElementById("hud-pause-btn").addEventListener("click", () => this.handlers.onPauseToggle());
-      document.getElementById("btn-resume").addEventListener("click", () => this.handlers.onPauseToggle());
-      document.getElementById("btn-pause-restart").addEventListener("click", () => this.handlers.onRestartLevel());
-      document.getElementById("btn-pause-menu").addEventListener("click", () => this.handlers.onMainMenu());
-
-      document.getElementById("btn-continue-level2").addEventListener("click", () => this.handlers.onNextLevel());
-      document.getElementById("btn-play-again").addEventListener("click", () => this.handlers.onPlay());
-      document.getElementById("btn-victory-menu").addEventListener("click", () => this.handlers.onMainMenu());
-
-      document.getElementById("btn-retry-level").addEventListener("click", () => this.handlers.onRestartLevel());
-      document.getElementById("btn-gameover-menu").addEventListener("click", () => this.handlers.onMainMenu());
+      for (const [id, fn] of bindings) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", fn);
+      }
 
       this.soundBtns.forEach((btn) => {
         if (btn) btn.addEventListener("click", () => this.handlers.onToggleSound());

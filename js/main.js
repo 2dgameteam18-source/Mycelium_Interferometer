@@ -2,6 +2,14 @@
  * MYCELIUM INTERFEROMETER — Main Game Controller & Loop
  */
 (function (global) {
+  const PREVENT_DEFAULT_CODES = new Set([
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "Space"
+  ]);
+
   const GAME_STATES = Object.freeze({
     MENU: "MENU",
     HOW_TO_PLAY: "HOW_TO_PLAY",
@@ -89,68 +97,93 @@
     }
 
     _bindInputs() {
-      window.addEventListener("keydown", (e) => {
-        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+      this._onKeyDown = (e) => {
+        if (PREVENT_DEFAULT_CODES.has(e.code)) {
           e.preventDefault();
         }
         this.keys[e.code] = true;
-
         if (e.repeat) return;
+        this._handleKeyAction(e.code);
+      };
 
-        if (e.code === "KeyM") {
-          this.toggleSound();
-          return;
-        }
-
-        if (e.code === "Escape" || e.code === "KeyP") {
-          if (this.state === "PLAYING" || this.state === "PAUSED") {
-            this.togglePause();
-          } else if (e.code === "Escape" && (this.state === "HOW_TO_PLAY" || this.state === "CONTROLS")) {
-            this.state = "MENU";
-            this.ui.showScreen("MENU");
-          }
-          return;
-        }
-
-        if (e.code === "KeyR" && (this.state === "PLAYING" || this.state === "PAUSED" || this.state === "GAME_OVER")) {
-          this.startLevel(this.currentLevelNumber);
-          return;
-        }
-
-        if (e.code === "Enter" && document.activeElement === document.body) {
-          if (this.state === "LEVEL_COMPLETE") {
-            this.startLevel(2);
-            return;
-          }
-          if (this.state === "GAME_OVER") {
-            this.startLevel(this.currentLevelNumber);
-            return;
-          }
-        }
-
-        if (this.state !== "PLAYING") return;
-
-        if (e.code === "KeyE") {
-          this.handleSwitchInteract();
-        } else if (e.code === "Space") {
-          this.handleInterferometer();
-        }
-      });
-
-      window.addEventListener("keyup", (e) => {
+      this._onKeyUp = (e) => {
         this.keys[e.code] = false;
-      });
+      };
 
-      window.addEventListener("blur", () => {
+      this._onBlur = () => {
         this.keys = {};
-      });
+        this.virtualInput.x = 0;
+        this.virtualInput.y = 0;
+      };
 
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden && this.state === "PLAYING") {
+      this._onVisibilityChange = () => {
+        if (document.hidden && this.state === GAME_STATES.PLAYING) {
           this.togglePause();
         }
         this.audio.handleVisibilityChange(document.hidden);
-      });
+      };
+
+      window.addEventListener("keydown", this._onKeyDown);
+      window.addEventListener("keyup", this._onKeyUp);
+      window.addEventListener("blur", this._onBlur);
+      document.addEventListener("visibilitychange", this._onVisibilityChange);
+    }
+
+    _handleKeyAction(code) {
+      if (code === "KeyM") {
+        this.toggleSound();
+        return;
+      }
+
+      if (code === "Escape" || code === "KeyP") {
+        if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED) {
+          this.togglePause();
+        } else if (
+          code === "Escape" &&
+          (this.state === GAME_STATES.HOW_TO_PLAY || this.state === GAME_STATES.CONTROLS)
+        ) {
+          this.state = GAME_STATES.MENU;
+          this.ui.showScreen(GAME_STATES.MENU);
+        }
+        return;
+      }
+
+      if (
+        code === "KeyR" &&
+        (this.state === GAME_STATES.PLAYING ||
+          this.state === GAME_STATES.PAUSED ||
+          this.state === GAME_STATES.GAME_OVER)
+      ) {
+        this.startLevel(this.currentLevelNumber);
+        return;
+      }
+
+      if (code === "Enter" && document.activeElement === document.body) {
+        if (this.state === GAME_STATES.LEVEL_COMPLETE) {
+          this.startLevel(2);
+          return;
+        }
+        if (this.state === GAME_STATES.GAME_OVER) {
+          this.startLevel(this.currentLevelNumber);
+          return;
+        }
+      }
+
+      if (this.state !== GAME_STATES.PLAYING) return;
+
+      if (code === "KeyE") {
+        this.handleSwitchInteract();
+      } else if (code === "Space") {
+        this.handleInterferometer();
+      }
+    }
+
+    destroy() {
+      window.removeEventListener("keydown", this._onKeyDown);
+      window.removeEventListener("keyup", this._onKeyUp);
+      window.removeEventListener("blur", this._onBlur);
+      document.removeEventListener("visibilitychange", this._onVisibilityChange);
+      this.audio.stopMusic();
     }
 
     toggleSound() {
