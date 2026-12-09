@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MYCELIUM INTERFEROMETER</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Animated Fungal Menu Backdrop Canvas -->
+    <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Main Gameplay Canvas -->
+    <canvas id="game-canvas" width="1100" height="680"></canvas>
+
+    <!-- EMP Screen Distortion Overlay -->
+    <div id="emp-distortion-overlay" aria-hidden="true"></div>
+    <!-- Damage / Hazard Flash Overlay -->
+    <div id="hazard-flash-overlay" aria-hidden="true"></div>
+
+    <!-- ==================== GAMEPLAY HUD ==================== -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hud-card hud-level-card">
+          <div class="hud-label">SECTOR</div>
+          <div id="hud-level-name" class="hud-value glow-cyan">LEVEL 1: THE AWAKENING NETWORK</div>
+          <div id="hud-objective" class="hud-sub">Align switches to cancel destructive interference</div>
+        </div>
+
+        <div class="hud-card hud-metrics-card">
+          <div class="metric-block">
+            <div class="hud-label">BIO-ENERGY</div>
+            <div class="energy-bar-wrap">
+              <div id="hud-energy-bar" class="energy-bar-fill"></div>
+            </div>
+            <div id="hud-energy-text" class="metric-num">100 / 100</div>
+          </div>
+
+          <div class="metric-block">
+            <div class="hud-label">NETWORK SYNC</div>
+            <div class="progress-bar-wrap">
+              <div id="hud-progress-bar" class="progress-bar-fill"></div>
+            </div>
+            <div id="hud-progress-text" class="metric-num">0%</div>
+          </div>
+
+          <div class="metric-block compact">
+            <div class="hud-label">STABILIZED</div>
+            <div id="hud-nodes-text" class="metric-big glow-emerald">0 / 1</div>
+          </div>
+        </div>
+
+        <div class="hud-card hud-actions-card">
+          <button id="hud-sound-btn" class="hud-icon-btn" type="button" title="Toggle Sound">🔊</button>
+          <button id="hud-pause-btn" class="hud-btn" type="button">⏸ PAUSE</button>
+        </div>
+      </div>
+
+      <!-- Switch & EMP Status Row -->
+      <div class="hud-secondary">
+        <div id="hud-switches" class="hud-switches-bar"></div>
+        <div id="hud-emp-panel" class="hud-emp-panel hidden">
+          <span class="emp-badge">⚡ EMP PULSE</span>
+          <div class="emp-bar-wrap">
+            <div id="hud-emp-bar" class="emp-bar-fill"></div>
+          </div>
+          <span id="hud-emp-text" class="emp-text">14.0s</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Event / Warning Banner -->
+      <div id="hud-banner" class="hud-banner hidden"></div>
+
+      <!-- In-Game Controls Strip -->
+      <div class="hud-controls-strip">
+        <span><kbd>WASD</kbd> / <kbd>ARROWS</kbd> Move</span>
+        <span><kbd>E</kbd> Rotate Splitter</span>
+        <span><kbd>SPACE</kbd> Activate Interferometer</span>
+        <span><kbd>ESC</kbd> Pause</span>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN MENU ==================== -->
+    <div id="screen-menu" class="screen-overlay active">
+      <div class="menu-panel">
+        <div class="logo-emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="emblem-svg">
+            <defs>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#80ffea"/>
+                <stop offset="55%" stop-color="#00d4ff"/>
+                <stop offset="100%" stop-color="rgba(0,212,255,0)"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(0,229,255,0.28)" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <circle cx="60" cy="60" r="38" fill="none" stroke="rgba(16,255,176,0.45)" stroke-width="2"/>
+            <path d="M60 12 C46 36, 46 84, 60 108" fill="none" stroke="#00e5ff" stroke-width="2.5"/>
+            <path d="M60 12 C74 36, 74 84, 60 108" fill="none" stroke="#a855f7" stroke-width="2.5"/>
+            <path d="M14 60 C38 46, 82 46, 106 60" fill="none" stroke="#10ffb0" stroke-width="2.2"/>
+            <path d="M14 60 C38 74, 82 74, 106 60" fill="none" stroke="#00b4d8" stroke-width="2.2"/>
+            <circle cx="60" cy="60" r="14" fill="url(#coreGlow)"/>
+            <circle cx="60" cy="60" r="6" fill="#e6ffff"/>
+          </svg>
+        </div>
+
+        <div class="title-kicker">SUBTERRANEAN WAVE PUZZLE</div>
+        <h1 class="game-title">MYCELIUM<br><span>INTERFEROMETER</span></h1>
+        <p class="game-subtitle">Restore the Underground Network</p>
+
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary" type="button">PLAY GAME</button>
+          <button id="btn-how-to-play" class="btn btn-secondary" type="button">HOW TO PLAY</button>
+          <button id="btn-controls" class="btn btn-secondary" type="button">CONTROLS</button>
+          <button id="btn-sound-toggle" class="btn btn-ghost" type="button">SOUND: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== HOW TO PLAY SCREEN ==================== -->
+    <div id="screen-how-to-play" class="screen-overlay">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2>HOW TO PLAY</h2>
+          <span class="modal-tag">FIELD GUIDE</span>
+        </div>
+        <div class="how-grid">
+          <div class="how-item">
+            <div class="how-icon cyan">🌿</div>
+            <h3>THE MISSION</h3>
+            <p>You are a bioluminescent explorer deep inside an unstable fungal grove. Restore the underground hyphae network and reach the exit portal across 2 chambers.</p>
+          </div>
+          <div class="how-item">
+            <div class="how-icon teal">🔀</div>
+            <h3>WAVE-SPLITTERS</h3>
+            <p>Walk near crystalline switches and press <kbd>E</kbd> to rotate them. Each orientation redirects energy waves through a different hypha path and shifts wave phase (<span class="mono">+0° / +90° / +180°</span>).</p>
+          </div>
+          <div class="how-item">
+            <div class="how-icon emerald">〰️</div>
+            <h3>INTERFERENCE CANCELLATION</h3>
+            <p>At each Interference Node, two opposing waves must meet in exact <strong>180° opposition</strong> (anti-phase) to cancel destructive ripples. Press <kbd>SPACE</kbd> to fire the Interferometer and lock the network.</p>
+          </div>
+          <div class="how-item">
+            <div class="how-icon purple">☠️</div>
+            <h3>DORMANT SPORES</h3>
+            <p>Avoid glowing purple-green spore dead-ends. Entering a toxic spore zone drains Bio-Energy and forces you back to your last safe position.</p>
+          </div>
+          <div class="how-item">
+            <div class="how-icon violet">⚡</div>
+            <h3>EMP PULSES (LEVEL 2)</h3>
+            <p>In Sector 2, periodic EMP waves surge across the cavern and temporarily <strong>lock the most recently used switch</strong>. Also watch for pulsing EMP floor zones!</p>
+          </div>
+          <div class="how-item">
+            <div class="how-icon gold">🌀</div>
+            <h3>EXIT PORTAL</h3>
+            <p>Activating the Interferometer with mismatched waves triggers a damaging destructive ripple. Once all points are harmonized, the Exit Portal awakens!</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-how-back" class="btn btn-primary" type="button">BACK TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CONTROLS SCREEN ==================== -->
+    <div id="screen-controls" class="screen-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>CONTROLS</h2>
+          <span class="modal-tag">INPUT MAP</span>
+        </div>
+        <table class="controls-table">
+          <tbody>
+            <tr>
+              <td><kbd>W</kbd> / <kbd>↑</kbd></td>
+              <td>Move Up through hyphae pathways</td>
+            </tr>
+            <tr>
+              <td><kbd>S</kbd> / <kbd>↓</kbd></td>
+              <td>Move Down through hyphae pathways</td>
+            </tr>
+            <tr>
+              <td><kbd>A</kbd> / <kbd>←</kbd></td>
+              <td>Move Left through hyphae pathways</td>
+            </tr>
+            <tr>
+              <td><kbd>D</kbd> / <kbd>→</kbd></td>
+              <td>Move Right through hyphae pathways</td>
+            </tr>
+            <tr>
+              <td><kbd>E</kbd></td>
+              <td>Rotate nearby Wave-Splitter Switch</td>
+            </tr>
+            <tr>
+              <td><kbd>SPACE</kbd></td>
+              <td>Activate Interferometer (test &amp; stabilize network)</td>
+            </tr>
+            <tr>
+              <td><kbd>ESC</kbd></td>
+              <td>Pause / Resume Game</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="modal-footer">
+          <button id="btn-controls-back" class="btn btn-primary" type="button">BACK TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAUSE MENU ==================== -->
+    <div id="screen-pause" class="screen-overlay">
+      <div class="modal-card modal-compact">
+        <div class="modal-header">
+          <h2>PAUSED</h2>
+          <span class="modal-tag">STASIS FIELD</span>
+        </div>
+        <p class="modal-desc">Hyphae wave simulation suspended.</p>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">RESTART LEVEL</button>
+          <button id="btn-pause-sound" class="btn btn-ghost" type="button">SOUND: ON</button>
+          <button id="btn-pause-menu" class="btn btn-danger" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LEVEL 1 COMPLETE SCREEN ==================== -->
+    <div id="screen-level-complete" class="screen-overlay">
+      <div class="modal-card">
+        <div class="status-pill emerald">SECTOR 1 COMPLETE</div>
+        <h2 class="victory-heading glow-emerald">NETWORK STABILIZED!</h2>
+        <p class="modal-desc">Destructive ripples neutralized. The awakening chamber glows in harmonic equilibrium.</p>
+        <div id="level1-stats" class="stats-grid"></div>
+        <div class="menu-buttons">
+          <button id="btn-continue-level2" class="btn btn-primary" type="button">CONTINUE TO LEVEL 2</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FINAL VICTORY SCREEN ==================== -->
+    <div id="screen-victory" class="screen-overlay">
+      <div class="modal-card modal-wide">
+        <div class="status-pill cyan">ALL 2 SECTORS COMPLETED</div>
+        <h2 class="victory-heading glow-cyan">THE MYCELIUM IS RESTORED!</h2>
+        <p class="modal-desc">Every underground interference point is harmonized and the fungal network pulses with pure bioluminescent life.</p>
+        <div id="final-stats" class="stats-grid"></div>
+        <div class="menu-buttons horizontal">
+          <button id="btn-play-again" class="btn btn-primary" type="button">PLAY AGAIN</button>
+          <button id="btn-victory-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== GAME OVER SCREEN ==================== -->
+    <div id="screen-gameover" class="screen-overlay">
+      <div class="modal-card modal-compact">
+        <div class="status-pill crimson">BIO-ENERGY DEPLETED</div>
+        <h2 class="victory-heading glow-crimson">NETWORK COLLAPSED</h2>
+        <p id="gameover-reason" class="modal-desc">Your bioluminescence faded inside the unstable hyphae.</p>
+        <div class="menu-buttons">
+          <button id="btn-retry-level" class="btn btn-primary" type="button">RESTART LEVEL</button>
+          <button id="btn-gameover-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/effects.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/switchSystem.js"></script>
+  <script src="js/waveSystem.js"></script>
+  <script src="js/gameUI.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
