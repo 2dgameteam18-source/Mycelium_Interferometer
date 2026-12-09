@@ -611,15 +611,24 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
 
-      // Organic underground roots
+      // Organic underground roots & bioluminescent hyphae nodes
       ctx.save();
-      for (const root of this.roots) {
-        ctx.strokeStyle = "rgba(18, 56, 72, 0.45)";
+      for (let i = 0; i < this.roots.length; i++) {
+        const root = this.roots[i];
+        ctx.strokeStyle = networkIlluminated ? "rgba(16, 200, 148, 0.34)" : "rgba(18, 56, 72, 0.45)";
         ctx.lineWidth = root.width;
         ctx.beginPath();
         ctx.moveTo(root.x1, root.y1);
         ctx.quadraticCurveTo(root.cx, root.cy, root.x2, root.y2);
         ctx.stroke();
+
+        const nodePulse = 0.25 + 0.2 * Math.sin(time * 2.1 + i * 0.9);
+        ctx.fillStyle = networkIlluminated
+          ? `rgba(16, 255, 176, ${nodePulse + 0.22})`
+          : `rgba(0, 200, 255, ${nodePulse})`;
+        ctx.beginPath();
+        ctx.arc(root.x2, root.y2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.restore();
 
