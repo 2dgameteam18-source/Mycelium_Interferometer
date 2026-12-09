@@ -22,7 +22,8 @@
 
       this.keys = {};
       this.camera = { x: 0, y: 0 };
-      this.elapsedTime = 0;
+      this.visualTime = 0;
+      this.simTime = 0;
       this.levelTime = 0;
       this.destructiveRipples = 0;
       this.empPulses = 0;
@@ -94,6 +95,9 @@
       });
 
       document.addEventListener("visibilitychange", () => {
+        if (document.hidden && this.state === "PLAYING") {
+          this.togglePause();
+        }
         this.audio.handleVisibilityChange(document.hidden);
       });
     }
@@ -124,6 +128,7 @@
       this.effects.resetTransient();
       this.effects.initAmbient(this.level.worldWidth, this.level.worldHeight, levelNumber === 1 ? 65 : 105);
 
+      this.simTime = 0;
       this.levelTime = 0;
       this.destructiveRipples = 0;
       this.empPulses = 0;
@@ -165,6 +170,7 @@
         this.ui.showScreen("PAUSED");
       } else if (this.state === "PAUSED") {
         this.state = "PLAYING";
+        this._lastFrame = performance.now();
         this.audio.setMusicDucked(false);
         this.ui.showScreen("PLAYING");
       }
@@ -347,19 +353,22 @@
     }
 
     _update(dt) {
-      this.elapsedTime += dt;
-      this.effects.update(dt, this.level.worldWidth, this.level.worldHeight);
-      this.ui.updateBanner(dt);
+      this.visualTime += dt;
+      if (this.state !== "PAUSED") {
+        this.effects.update(dt, this.level.worldWidth, this.level.worldHeight);
+        this.ui.updateBanner(dt);
+      }
 
       if (this.state !== "PLAYING") return;
 
+      this.simTime += dt;
       this.levelTime += dt;
       if (this.interferometerCooldown > 0) {
         this.interferometerCooldown = Math.max(0, this.interferometerCooldown - dt);
       }
 
       this.level.update(dt);
-      const empZones = this.level.getActiveEMPZones(this.elapsedTime);
+      const empZones = this.level.getActiveEMPZones(this.simTime);
       const isSafe = this._isPositionSafe(this.player.x, this.player.y, empZones);
 
       this.player.update(dt, this.keys, this.level, isSafe);
@@ -456,12 +465,13 @@
       ctx.translate(-this.camera.x + shake.x, -this.camera.y + shake.y);
 
       const illuminated = this.waveSystem.stabilizedLocked;
-      this.level.renderBackground(ctx, this.elapsedTime, illuminated);
-      this.effects.renderAmbient(ctx, this.elapsedTime);
-      this.waveSystem.render(ctx, this.elapsedTime, this.level);
-      this.level.renderHazardsAndNodes(ctx, this.elapsedTime, this.waveState);
-      this.switchSystem.render(ctx, this.elapsedTime, this.player, this.level.config.hasEMP);
-      this.player.render(ctx, this.elapsedTime);
+      const worldTime = this.state === "MENU" ? this.visualTime : this.simTime;
+      this.level.renderBackground(ctx, worldTime, illuminated);
+      this.effects.renderAmbient(ctx, this.visualTime);
+      this.waveSystem.render(ctx, worldTime, this.level);
+      this.level.renderHazardsAndNodes(ctx, worldTime, this.waveState);
+      this.switchSystem.render(ctx, worldTime, this.player, this.level.config.hasEMP);
+      this.player.render(ctx, worldTime);
       this.effects.renderForeground(ctx);
 
       ctx.restore();
@@ -523,7 +533,7 @@
       }
 
       // Active / charging EMP floor zones
-      const empZones = this.level.getActiveEMPZones(this.elapsedTime);
+      const empZones = this.level.getActiveEMPZones(this.simTime);
       for (const ez of empZones) {
         if (ez.state === "dormant") continue;
         ctx.strokeStyle = ez.state === "active" ? "#ff77e9" : "rgba(192, 132, 252, 0.7)";
