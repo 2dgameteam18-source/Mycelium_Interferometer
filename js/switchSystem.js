@@ -47,6 +47,19 @@
       return sw.orientations[sw.orientationIndex];
     }
 
+    getNextOrientation(sw) {
+      return sw.orientations[(sw.orientationIndex + 1) % sw.orientations.length];
+    }
+
+    getSwitchSummary() {
+      return this.switches.map((sw) => ({
+        id: sw.id,
+        label: this.getActiveOrientation(sw).label,
+        locked: sw.lockedTimer > 0,
+        lockedTimer: sw.lockedTimer
+      }));
+    }
+
     getById(id) {
       return this.switches.find((s) => s.id === id) || null;
     }
@@ -103,6 +116,29 @@
 
         ctx.save();
         ctx.translate(sw.x, sw.y);
+
+        // Subtle proximity interaction ring & next-orientation preview tick
+        if (isNear && !isLocked) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(16, 255, 176, 0.24)";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, this.interactRadius * 0.68, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const nextOpt = this.getNextOrientation(sw);
+          ctx.rotate(nextOpt.angle);
+          ctx.fillStyle = "rgba(16, 255, 176, 0.45)";
+          ctx.beginPath();
+          ctx.moveTo(27, 0);
+          ctx.lineTo(21, -3.5);
+          ctx.lineTo(21, 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
 
         // Glow ring
         const baseColor = isLocked ? "#c084fc" : (isSporeTarget ? "#f472b6" : "#00e5ff");
