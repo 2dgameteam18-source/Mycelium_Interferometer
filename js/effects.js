@@ -352,17 +352,35 @@
         ctx.beginPath();
         ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
         ctx.stroke();
+
+        // Secondary trailing echo ring for wave-ripple depth
+        if (ring.radius > 16) {
+          ctx.globalAlpha = alpha * 0.35;
+          ctx.lineWidth = Math.max(1, ring.lineWidth * 0.45);
+          ctx.beginPath();
+          ctx.arc(ring.x, ring.y, ring.radius * 0.82, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
 
       ctx.shadowBlur = 10;
       for (const p of this.particles) {
         const alpha = Math.max(0, p.life / p.maxLife);
+        const radius = p.r * (0.45 + 0.55 * alpha);
         ctx.globalAlpha = alpha;
         ctx.fillStyle = p.color;
         ctx.shadowColor = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * (0.5 + 0.5 * alpha), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         ctx.fill();
+
+        if (alpha > 0.65) {
+          ctx.globalAlpha = (alpha - 0.65) * 2;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     }
