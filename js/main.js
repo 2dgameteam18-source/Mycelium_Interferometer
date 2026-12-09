@@ -21,6 +21,7 @@
       this.waveState = null;
 
       this.keys = {};
+      this.virtualInput = { x: 0, y: 0 };
       this.camera = { x: 0, y: 0 };
       this.visualTime = 0;
       this.simTime = 0;
@@ -44,7 +45,17 @@
         onRestartLevel: () => this.startLevel(this.currentLevelNumber),
         onMainMenu: () => this.goToMainMenu(),
         onNextLevel: () => this.startLevel(2),
-        onToggleSound: () => this.toggleSound()
+        onToggleSound: () => this.toggleSound(),
+        onTouchMove: (x, y) => {
+          this.virtualInput.x = x;
+          this.virtualInput.y = y;
+        },
+        onRotateSwitch: () => {
+          if (this.state === "PLAYING") this.handleSwitchInteract();
+        },
+        onActivateInterferometer: () => {
+          if (this.state === "PLAYING") this.handleInterferometer();
+        }
       });
 
       this.ui.updateSoundButtons(this.audio.enabled);
@@ -385,7 +396,7 @@
       const empZones = this.level.getActiveEMPZones(this.simTime);
       const isSafe = this._isPositionSafe(this.player.x, this.player.y, empZones);
 
-      this.player.update(dt, this.keys, this.level, isSafe);
+      this.player.update(dt, this.keys, this.level, isSafe, this.virtualInput);
       this._updateCamera(dt);
 
       // Switch update & auto-unlock notifications

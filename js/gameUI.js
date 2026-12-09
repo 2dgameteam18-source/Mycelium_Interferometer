@@ -62,6 +62,64 @@
       this.soundBtns.forEach((btn) => {
         if (btn) btn.addEventListener("click", () => this.handlers.onToggleSound());
       });
+
+      this._bindTouchControls();
+    }
+
+    _bindTouchControls() {
+      const dirMap = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 }
+      };
+      const activeDirs = new Set();
+      const emitVector = () => {
+        if (!this.handlers.onTouchMove) return;
+        let x = 0;
+        let y = 0;
+        for (const d of activeDirs) {
+          x += dirMap[d].x;
+          y += dirMap[d].y;
+        }
+        this.handlers.onTouchMove(x, y);
+      };
+
+      document.querySelectorAll(".touch-btn[data-dir]").forEach((btn) => {
+        const dir = btn.dataset.dir;
+        const press = (e) => {
+          e.preventDefault();
+          activeDirs.add(dir);
+          btn.classList.add("active");
+          emitVector();
+        };
+        const release = (e) => {
+          if (e) e.preventDefault();
+          activeDirs.delete(dir);
+          btn.classList.remove("active");
+          emitVector();
+        };
+        btn.addEventListener("pointerdown", press);
+        btn.addEventListener("pointerup", release);
+        btn.addEventListener("pointercancel", release);
+        btn.addEventListener("pointerleave", release);
+      });
+
+      const rotateBtn = document.getElementById("touch-rotate-btn");
+      if (rotateBtn) {
+        rotateBtn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (this.handlers.onRotateSwitch) this.handlers.onRotateSwitch();
+        });
+      }
+
+      const scanBtn = document.getElementById("touch-scan-btn");
+      if (scanBtn) {
+        scanBtn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (this.handlers.onActivateInterferometer) this.handlers.onActivateInterferometer();
+        });
+      }
     }
 
     updateSoundButtons(enabled) {

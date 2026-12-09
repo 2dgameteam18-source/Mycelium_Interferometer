@@ -74,6 +74,20 @@
       <!-- Dynamic Event / Warning Banner -->
       <div id="hud-banner" class="hud-banner hidden"></div>
 
+      <!-- Mobile / Touch Controls -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+        <div class="touch-dpad" role="group" aria-label="Movement pad">
+          <button class="touch-btn dpad-up" type="button" data-dir="up" aria-label="Move Up">▲</button>
+          <button class="touch-btn dpad-left" type="button" data-dir="left" aria-label="Move Left">◀</button>
+          <button class="touch-btn dpad-right" type="button" data-dir="right" aria-label="Move Right">▶</button>
+          <button class="touch-btn dpad-down" type="button" data-dir="down" aria-label="Move Down">▼</button>
+        </div>
+        <div class="touch-actions" role="group" aria-label="Action buttons">
+          <button id="touch-rotate-btn" class="touch-action-btn" type="button">ROTATE</button>
+          <button id="touch-scan-btn" class="touch-action-btn primary" type="button">ACTIVATE</button>
+        </div>
+      </div>
+
       <!-- In-Game Controls Strip -->
       <footer class="hud-controls-strip" aria-label="Keyboard controls">
         <span><kbd>WASD</kbd> / <kbd>ARROWS</kbd> Move</span>
