@@ -3,16 +3,40 @@
  * Handles orientation cycling, proximity detection, visual rotation, and EMP lock states.
  */
 (function (global) {
+  const TWO_PI = Math.PI * 2;
+  const THREE_PI = Math.PI * 3;
+
   function lerpAngle(current, target, t) {
-    let diff = ((target - current + Math.PI) % (Math.PI * 2)) - Math.PI;
-    if (diff < -Math.PI) diff += Math.PI * 2;
+    const diff = ((((target - current) % TWO_PI) + THREE_PI) % TWO_PI) - Math.PI;
     return current + diff * t;
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    if (typeof ctx.roundRect === "function") {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
   }
 
   class SwitchSystem {
     constructor(switchConfigs) {
       this.switches = switchConfigs.map((cfg) => {
-        const initIdx = cfg.initialOrientation || 0;
+        const count = cfg.orientations.length || 1;
+        const rawIdx = Number.isFinite(cfg.initialOrientation) ? cfg.initialOrientation : 0;
+        const initIdx = ((rawIdx % count) + count) % count;
         return {
           id: cfg.id,
           x: cfg.x,
@@ -206,8 +230,7 @@
           ctx.fillStyle = "rgba(35, 11, 61, 0.9)";
           ctx.strokeStyle = "#f0abfc";
           ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(-29, -46, 58, 18, 6);
+          drawRoundedRect(ctx, -29, -46, 58, 18, 6);
           ctx.fill();
           ctx.stroke();
 
@@ -220,8 +243,7 @@
           ctx.fillStyle = "rgba(5, 22, 34, 0.92)";
           ctx.strokeStyle = "#10ffb0";
           ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(-40, -49 + bob, 80, 19, 6);
+          drawRoundedRect(ctx, -40, -49 + bob, 80, 19, 6);
           ctx.fill();
           ctx.stroke();
 
