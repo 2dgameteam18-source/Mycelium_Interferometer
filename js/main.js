@@ -35,6 +35,7 @@
       this.ctx = this.canvas.getContext("2d");
       this.viewWidth = this.canvas.width;
       this.viewHeight = this.canvas.height;
+      this._vignetteGrad = this._createVignetteGradient();
 
       this.audio = new global.AudioEngine();
       this.effects = new global.EffectsManager();
@@ -564,6 +565,20 @@
       return false;
     }
 
+    _createVignetteGradient() {
+      const vig = this.ctx.createRadialGradient(
+        this.viewWidth / 2,
+        this.viewHeight / 2,
+        this.viewHeight * 0.35,
+        this.viewWidth / 2,
+        this.viewHeight / 2,
+        this.viewWidth * 0.72
+      );
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(1, 5, 10, 0.52)");
+      return vig;
+    }
+
     _render() {
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.viewWidth, this.viewHeight);
@@ -585,17 +600,7 @@
       ctx.restore();
 
       // Atmospheric subterranean vignette
-      const vig = ctx.createRadialGradient(
-        this.viewWidth / 2,
-        this.viewHeight / 2,
-        this.viewHeight * 0.35,
-        this.viewWidth / 2,
-        this.viewHeight / 2,
-        this.viewWidth * 0.72
-      );
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(1, 5, 10, 0.52)");
-      ctx.fillStyle = vig;
+      ctx.fillStyle = this._vignetteGrad;
       ctx.fillRect(0, 0, this.viewWidth, this.viewHeight);
 
       // Level 2 Cavern Minimap Radar

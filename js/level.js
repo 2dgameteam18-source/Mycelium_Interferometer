@@ -470,6 +470,7 @@
       this.exitOpen = false;
       this.exitAnim = 0;
       this.roots = this._generateRoots();
+      this._bgCache = { normal: null, illuminated: null };
     }
 
     getChamberById(id) {
@@ -595,7 +596,23 @@
       }
     }
 
-    renderBackground(ctx, time, networkIlluminated) {
+    _getStaticTerrainCanvas(networkIlluminated) {
+      if (typeof document === "undefined") return null;
+      const key = networkIlluminated ? "illuminated" : "normal";
+      if (this._bgCache[key]) return this._bgCache[key];
+
+      const offscreen = document.createElement("canvas");
+      offscreen.width = this.worldWidth;
+      offscreen.height = this.worldHeight;
+      const octx = offscreen.getContext("2d");
+      if (!octx) return null;
+
+      this._drawStaticTerrain(octx, networkIlluminated);
+      this._bgCache[key] = offscreen;
+      return offscreen;
+    }
+
+    _drawStaticTerrain(ctx, networkIlluminated) {
       // Deep cavern radial backdrop
       const grad = ctx.createRadialGradient(
         this.worldWidth * 0.5,
@@ -611,33 +628,23 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
 
-      // Organic underground roots & bioluminescent hyphae nodes
+      // Static root stems
       ctx.save();
-      for (let i = 0; i < this.roots.length; i++) {
-        const root = this.roots[i];
-        ctx.strokeStyle = networkIlluminated ? "rgba(16, 200, 148, 0.34)" : "rgba(18, 56, 72, 0.45)";
+      ctx.strokeStyle = networkIlluminated ? "rgba(16, 200, 148, 0.34)" : "rgba(18, 56, 72, 0.45)";
+      for (const root of this.roots) {
         ctx.lineWidth = root.width;
         ctx.beginPath();
         ctx.moveTo(root.x1, root.y1);
         ctx.quadraticCurveTo(root.cx, root.cy, root.x2, root.y2);
         ctx.stroke();
-
-        const nodePulse = 0.25 + 0.2 * Math.sin(time * 2.1 + i * 0.9);
-        ctx.fillStyle = networkIlluminated
-          ? `rgba(16, 255, 176, ${nodePulse + 0.22})`
-          : `rgba(0, 200, 255, ${nodePulse})`;
-        ctx.beginPath();
-        ctx.arc(root.x2, root.y2, 1.8, 0, Math.PI * 2);
-        ctx.fill();
       }
       ctx.restore();
 
-      // Draw walkable fungal outer aura + dark moss rim
+      // Walkable fungal outer aura + floor + inner edge
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // Outer glowing rim
       for (const seg of this.config.corridors) {
         ctx.strokeStyle = networkIlluminated ? "rgba(16, 255, 176, 0.28)" : "rgba(0, 200, 255, 0.22)";
         ctx.lineWidth = seg.halfWidth * 2 + 12;
@@ -653,7 +660,6 @@
         ctx.fill();
       }
 
-      // Walkable pathway floor
       for (const seg of this.config.corridors) {
         ctx.strokeStyle = "#0a2232";
         ctx.lineWidth = seg.halfWidth * 2;
@@ -669,7 +675,6 @@
         ctx.fill();
       }
 
-      // Subtle glowing inner pathway edge
       for (const seg of this.config.corridors) {
         ctx.strokeStyle = networkIlluminated ? "rgba(16, 255, 176, 0.35)" : "rgba(0, 229, 255, 0.26)";
         ctx.lineWidth = 2;
@@ -686,7 +691,6 @@
         ctx.stroke();
       }
 
-      // Chamber subtle floor rings & organic chamber labels
       for (const c of this.config.chambers) {
         ctx.strokeStyle = networkIlluminated ? "rgba(16, 255, 176, 0.22)" : "rgba(0, 229, 255, 0.16)";
         ctx.lineWidth = 1.5;
@@ -706,6 +710,29 @@
           ctx.textAlign = "center";
           ctx.fillText(c.label, c.x, c.y + c.r - 14);
         }
+      }
+      ctx.restore();
+    }
+
+    renderBackground(ctx, time, networkIlluminated) {
+      const cached = this._getStaticTerrainCanvas(networkIlluminated);
+      if (cached) {
+        ctx.drawImage(cached, 0, 0);
+      } else {
+        this._drawStaticTerrain(ctx, networkIlluminated);
+      }
+
+      // Dynamic bioluminescent root tip pulses
+      ctx.save();
+      for (let i = 0; i < this.roots.length; i++) {
+        const root = this.roots[i];
+        const nodePulse = 0.25 + 0.2 * Math.sin(time * 2.1 + i * 0.9);
+        ctx.fillStyle = networkIlluminated
+          ? `rgba(16, 255, 176, ${nodePulse + 0.22})`
+          : `rgba(0, 200, 255, ${nodePulse})`;
+        ctx.beginPath();
+        ctx.arc(root.x2, root.y2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.restore();
 
