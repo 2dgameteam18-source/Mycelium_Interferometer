@@ -241,8 +241,8 @@
       this.shakeIntensity = 0;
       this.empDistortionTime = 0;
       this.hazardFlashTime = 0;
-      this.empOverlay = document.getElementById("emp-distortion-overlay");
-      this.hazardOverlay = document.getElementById("hazard-flash-overlay");
+      this.empOverlay = typeof document !== "undefined" ? document.getElementById("emp-distortion-overlay") : null;
+      this.hazardOverlay = typeof document !== "undefined" ? document.getElementById("hazard-flash-overlay") : null;
       this.reducedMotion = Boolean(
         typeof window !== "undefined" &&
         window.matchMedia &&

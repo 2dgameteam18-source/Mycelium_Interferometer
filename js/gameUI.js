@@ -162,10 +162,19 @@
     }
 
     resetHUDCache() {
-      this._hudCache.switchesSignature = "";
       this._hudCache.levelName = "";
       this._hudCache.objective = "";
+      this._hudCache.objectiveReady = null;
+      this._hudCache.energyPct = "";
+      this._hudCache.energyLow = null;
+      this._hudCache.energyText = "";
+      this._hudCache.progressPct = "";
+      this._hudCache.nodesText = "";
+      this._hudCache.switchesSignature = "";
       this._hudCache.empVisible = null;
+      this._hudCache.empPct = "";
+      this._hudCache.empImminent = null;
+      this._hudCache.empText = "";
       this._switchPillMap.clear();
       if (this.hudSwitches) this.hudSwitches.innerHTML = "";
     }
