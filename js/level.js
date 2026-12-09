@@ -504,9 +504,11 @@
         const r = Math.max(4, c.r - margin);
         const dx = x - c.x;
         const dy = y - c.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const px = c.x + (dx / d) * r;
-        const py = c.y + (dy / d) * r;
+        const d = Math.hypot(dx, dy);
+        const nx = d > 1e-6 ? dx / d : 1;
+        const ny = d > 1e-6 ? dy / d : 0;
+        const px = c.x + nx * r;
+        const py = c.y + ny * r;
         const dSq = (x - px) ** 2 + (y - py) ** 2;
         if (dSq < bestDistSq) {
           bestDistSq = dSq;
@@ -520,9 +522,11 @@
         const cp = closestPointOnSegment(x, y, seg.ax, seg.ay, seg.bx, seg.by);
         const dx = x - cp.x;
         const dy = y - cp.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const px = cp.x + (dx / d) * hw;
-        const py = cp.y + (dy / d) * hw;
+        const d = Math.hypot(dx, dy);
+        const nx = d > 1e-6 ? dx / d : 0;
+        const ny = d > 1e-6 ? dy / d : 1;
+        const px = cp.x + nx * hw;
+        const py = cp.y + ny * hw;
         const dSq = (x - px) ** 2 + (y - py) ** 2;
         if (dSq < bestDistSq) {
           bestDistSq = dSq;
@@ -531,6 +535,8 @@
         }
       }
 
+      bestX = Math.max(margin, Math.min(this.worldWidth - margin, bestX));
+      bestY = Math.max(margin, Math.min(this.worldHeight - margin, bestY));
       return { x: bestX, y: bestY, collided: true };
     }
 

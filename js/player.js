@@ -90,8 +90,12 @@
         }
         if (!moved) {
           const constrained = level.constrainPoint(targetX, targetY, this.radius);
+          const dx = constrained.x - this.x;
+          const dy = constrained.y - this.y;
           this.x = constrained.x;
           this.y = constrained.y;
+          if (Math.abs(dx) < 0.01) this.vx = 0;
+          if (Math.abs(dy) < 0.01) this.vy = 0;
         }
       }
 
@@ -99,7 +103,7 @@
         this.invulnTimer = Math.max(0, this.invulnTimer - dt);
       }
 
-      if (isSafePosition && this.invulnTimer <= 0) {
+      if (isSafePosition && this.invulnTimer <= 0 && level.isPointWalkable(this.x, this.y, this.radius + 2)) {
         this.safeRecordTimer += dt;
         if (this.safeRecordTimer >= 0.25) {
           this.safeRecordTimer = 0;
@@ -118,6 +122,9 @@
       if (resetToSafe && this.energy > 0) {
         this.x = this.safeX;
         this.y = this.safeY;
+        this.vx = 0;
+        this.vy = 0;
+        this.safeRecordTimer = 0;
       }
       return true;
     }
