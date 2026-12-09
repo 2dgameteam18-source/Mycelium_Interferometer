@@ -677,13 +677,26 @@
         ctx.stroke();
       }
 
-      // Chamber subtle floor rings
+      // Chamber subtle floor rings & organic chamber labels
       for (const c of this.config.chambers) {
         ctx.strokeStyle = networkIlluminated ? "rgba(16, 255, 176, 0.22)" : "rgba(0, 229, 255, 0.16)";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(c.x, c.y, c.r - 6, 0, Math.PI * 2);
         ctx.stroke();
+
+        ctx.strokeStyle = networkIlluminated ? "rgba(16, 255, 176, 0.1)" : "rgba(0, 229, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (c.label) {
+          ctx.fillStyle = networkIlluminated ? "rgba(16, 255, 176, 0.36)" : "rgba(128, 212, 232, 0.28)";
+          ctx.font = "bold 9px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(c.label, c.x, c.y + c.r - 14);
+        }
       }
       ctx.restore();
 
