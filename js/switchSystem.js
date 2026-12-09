@@ -50,6 +50,7 @@
         };
       });
       this.interactRadius = 58;
+      this.interactCooldown = 0;
       this.lastUsedSwitchId = null;
       this.totalInteractions = 0;
     }
@@ -89,6 +90,7 @@
     }
 
     interactNear(x, y) {
+      if (this.interactCooldown > 0) return { ok: false, reason: "cooldown" };
       const sw = this.getNearestSwitch(x, y);
       if (!sw) return { ok: false, reason: "none" };
       if (sw.lockedTimer > 0) {
@@ -96,6 +98,7 @@
       }
       sw.orientationIndex = (sw.orientationIndex + 1) % sw.orientations.length;
       sw.pulseFlash = 1;
+      this.interactCooldown = 0.1;
       this.lastUsedSwitchId = sw.id;
       this.totalInteractions++;
       return { ok: true, switchObj: sw, orientation: this.getActiveOrientation(sw) };
@@ -111,6 +114,9 @@
     }
 
     update(dt) {
+      if (this.interactCooldown > 0) {
+        this.interactCooldown = Math.max(0, this.interactCooldown - dt);
+      }
       const unlocked = [];
       for (const sw of this.switches) {
         const targetAngle = this.getActiveOrientation(sw).angle;
@@ -129,7 +135,7 @@
       return unlocked;
     }
 
-    render(ctx, time, player) {
+    render(ctx, time, player, hasEMP = false) {
       const nearest = player ? this.getNearestSwitch(player.x, player.y) : null;
 
       for (const sw of this.switches) {
@@ -137,6 +143,7 @@
         const isLocked = sw.lockedTimer > 0;
         const isNear = nearest && nearest.id === sw.id;
         const isSporeTarget = activeOpt.targetType === "spore";
+        const isEmpTarget = hasEMP && !isLocked && sw.id === this.lastUsedSwitchId;
 
         ctx.save();
         ctx.translate(sw.x, sw.y);
@@ -173,6 +180,29 @@
         ctx.beginPath();
         ctx.arc(0, 0, 34, 0, Math.PI * 2);
         ctx.fill();
+
+        // Rotation pulse flash ring
+        if (sw.pulseFlash > 0) {
+          ctx.save();
+          ctx.globalAlpha = sw.pulseFlash * 0.85;
+          ctx.strokeStyle = "#80ffea";
+          ctx.lineWidth = 2.5 * sw.pulseFlash;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22 + (1 - sw.pulseFlash) * 20, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Subtle EMP target ring on most recently rotated switch
+        if (isEmpTarget) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(216, 180, 254, ${0.28 + 0.18 * Math.sin(time * 4)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // Hexagonal pedestal
         ctx.fillStyle = isLocked ? "#22103a" : "#0a2a3c";

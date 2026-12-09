@@ -440,7 +440,7 @@
       this.effects.renderAmbient(ctx, this.elapsedTime);
       this.waveSystem.render(ctx, this.elapsedTime, this.level);
       this.level.renderHazardsAndNodes(ctx, this.elapsedTime, this.waveState);
-      this.switchSystem.render(ctx, this.elapsedTime, this.player);
+      this.switchSystem.render(ctx, this.elapsedTime, this.player, this.level.config.hasEMP);
       this.player.render(ctx, this.elapsedTime);
       this.effects.renderForeground(ctx);
 
