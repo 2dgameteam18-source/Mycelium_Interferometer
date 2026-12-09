@@ -120,7 +120,7 @@
         }
       ],
       interferencePoints: [
-        { id: "INT-1", x: 550, y: 350, radius: 30, fixedInput: null }
+        { id: "INT-1", x: 550, y: 350, radius: 30 }
       ],
       sporeZones: [
         { id: "SPORE-1", x: 330, y: 575, radius: 40, label: "DORMANT SPORES" }

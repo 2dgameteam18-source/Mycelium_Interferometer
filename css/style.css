@@ -11,9 +11,7 @@
 
 /* 1. Design Tokens & Theme Variables */
 :root {
-  --bg-deep: #03090f;
   --bg-panel: rgba(7, 20, 32, 0.86);
-  --bg-card: rgba(9, 26, 40, 0.9);
   --surface-subtle: rgba(4, 15, 26, 0.78);
   --border-cyan: rgba(0, 229, 255, 0.28);
   --border-strong: rgba(0, 229, 255, 0.55);
@@ -23,7 +21,6 @@
   --emerald: #10ffb0;
   --violet: #b366ff;
   --crimson: #ff3e6c;
-  --amber: #ffb830;
   --glow-cyan: rgba(0, 229, 255, 0.48);
   --glow-emerald: rgba(16, 255, 176, 0.48);
   --glow-violet: rgba(179, 102, 255, 0.48);
@@ -529,6 +526,8 @@ kbd {
 
 .menu-panel,
 .modal-card {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(165deg, rgba(10, 28, 44, 0.94), rgba(5, 14, 24, 0.96));
   border: 1px solid rgba(0, 229, 255, 0.36);
   border-radius: 20px;
@@ -619,11 +618,6 @@ kbd {
   background: rgba(0, 229, 255, 0.09);
   border: 1px solid rgba(0, 229, 255, 0.28);
   color: #a6e9f7;
-}
-
-.menu-panel {
-  position: relative;
-  overflow: hidden;
 }
 
 .menu-panel::before {
