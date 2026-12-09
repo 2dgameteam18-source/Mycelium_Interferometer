@@ -867,6 +867,16 @@ kbd {
   padding: 10px 14px;
 }
 
+.stat-box.highlight {
+  grid-column: 1 / -1;
+  border-color: var(--border-emerald);
+  background: rgba(6, 30, 34, 0.9);
+}
+
+.stat-box.highlight .stat-value {
+  color: var(--emerald);
+}
+
 .stat-label {
   font-size: 10px;
   letter-spacing: 1.2px;

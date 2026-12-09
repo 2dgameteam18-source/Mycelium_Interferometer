@@ -169,13 +169,21 @@
       }
     }
 
+    _computeHarmonicGrade(energy, ripples) {
+      if (energy >= 95 && ripples === 0) return "S — PURE HARMONIC";
+      if (energy >= 75 && ripples <= 1) return "A — RESONANT";
+      if (energy >= 45) return "B — STABILIZED";
+      return "C — SURVIVED";
+    }
+
     showLevel1Complete(stats) {
       const container = document.getElementById("level1-stats");
       container.innerHTML = this._renderStatsHTML([
         { label: "TIME ELAPSED", value: `${stats.time.toFixed(1)}s` },
         { label: "BIO-ENERGY LEFT", value: `${Math.ceil(stats.energy)} / 100` },
         { label: "SWITCH ROTATIONS", value: `${stats.interactions}` },
-        { label: "DESTRUCTIVE RIPPLES", value: `${stats.ripples}` }
+        { label: "DESTRUCTIVE RIPPLES", value: `${stats.ripples}` },
+        { label: "HARMONIC RATING", value: this._computeHarmonicGrade(stats.energy, stats.ripples), highlight: true }
       ]);
       this.showScreen("LEVEL_COMPLETE");
     }
@@ -188,7 +196,8 @@
         { label: "FINAL BIO-ENERGY", value: `${Math.ceil(stats.finalEnergy)} / 100` },
         { label: "TOTAL SWITCH MOVES", value: `${stats.totalInteractions}` },
         { label: "DESTRUCTIVE RIPPLES", value: `${stats.totalRipples}` },
-        { label: "EMP PULSES SURVIVED", value: `${stats.empPulses}` }
+        { label: "EMP PULSES SURVIVED", value: `${stats.empPulses}` },
+        { label: "CAMPAIGN RATING", value: this._computeHarmonicGrade(stats.finalEnergy, stats.totalRipples), highlight: true }
       ]);
       this.showScreen("VICTORY");
     }
@@ -203,7 +212,7 @@
       return items
         .map(
           (item) =>
-            `<div class="stat-box"><div class="stat-label">${item.label}</div><div class="stat-value">${item.value}</div></div>`
+            `<div class="stat-box${item.highlight ? " highlight" : ""}"><div class="stat-label">${item.label}</div><div class="stat-value">${item.value}</div></div>`
         )
         .join("");
     }
