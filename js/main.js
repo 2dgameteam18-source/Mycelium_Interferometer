@@ -2,6 +2,25 @@
  * MYCELIUM INTERFEROMETER — Main Game Controller & Loop
  */
 (function (global) {
+  const GAME_STATES = Object.freeze({
+    MENU: "MENU",
+    HOW_TO_PLAY: "HOW_TO_PLAY",
+    CONTROLS: "CONTROLS",
+    PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
+    LEVEL_COMPLETE: "LEVEL_COMPLETE",
+    VICTORY: "VICTORY",
+    GAME_OVER: "GAME_OVER"
+  });
+
+  const GAME_BALANCE = Object.freeze({
+    INTERFEROMETER_COOLDOWN: 0.45,
+    DAMAGE_INTERFERENCE: 15,
+    DAMAGE_SPORE: 20,
+    DAMAGE_EMP_ZONE: 15,
+    EMP_WARN_THRESHOLD: 3.0
+  });
+
   class MyceliumGame {
     constructor() {
       this.canvas = document.getElementById("game-canvas");
@@ -253,7 +272,7 @@
 
     handleInterferometer() {
       if (this.interferometerCooldown > 0) return;
-      this.interferometerCooldown = 0.45;
+      this.interferometerCooldown = GAME_BALANCE.INTERFEROMETER_COOLDOWN;
 
       this.audio.playInterferometerScan();
       this.effects.spawnRing(this.player.x, this.player.y, 180, "#00e5ff", 0.55, 3);
@@ -287,9 +306,9 @@
           ? `${first.id} MISSING OPPOSING WAVE`
           : `${first.id} PHASE CLASH (${first.phases.join("° vs ")}° — NEED 180° DIFF)`;
 
-        const damaged = this.player.takeDamage(15, false);
+        const damaged = this.player.takeDamage(GAME_BALANCE.DAMAGE_INTERFERENCE, false);
         this.ui.showBanner(
-          `⚠ DESTRUCTIVE INTERFERENCE: ${detail}!${damaged ? " -15 BIO-ENERGY" : ""}`,
+          `⚠ DESTRUCTIVE INTERFERENCE: ${detail}!${damaged ? ` -${GAME_BALANCE.DAMAGE_INTERFERENCE} BIO-ENERGY` : ""}`,
           "warning",
           3.2
         );
@@ -427,71 +446,9 @@
         this.ui.showBanner(`✓ ${unlocked.map((s) => s.id).join(", ")} UNLOCKED!`, "info", 2.0);
       }
 
-      // Periodic EMP timer in Level 2
-      if (this.level.config.hasEMP) {
-        this.empCountdown -= dt;
-        if (!this.empWarningShown && this.empCountdown <= 3.0 && this.empCountdown > 0) {
-          this.empWarningShown = true;
-          const targetId = this.switchSystem.lastUsedSwitchId;
-          const warnMsg = targetId
-            ? `⚡ EMP SURGE IMMINENT (3s) — ${targetId} TARGETED!`
-            : "⚡ EMP SURGE IMMINENT IN 3 SECONDS!";
-          this.ui.showBanner(warnMsg, "emp", 2.2);
-        }
-        if (this.empCountdown <= 0) {
-          this.empCountdown = this.level.config.empInterval;
-          this.empWarningShown = false;
-          this._triggerEMPPulse("PERIODIC EMP PULSE");
-        }
-      }
-
-      // Spore Dead-End Hazard Collision
-      for (const sp of this.level.config.sporeZones) {
-        const d = Math.hypot(this.player.x - sp.x, this.player.y - sp.y);
-        if (d <= sp.radius + this.player.radius * 0.4) {
-          const hit = this.player.takeDamage(20, true);
-          if (hit) {
-            this.audio.playDamage();
-            this.effects.triggerHazardFlash(0.4);
-            this.effects.triggerShake(9, 0.35);
-            this.effects.spawnBurst(sp.x, sp.y, "#c084fc", 24, 150);
-            this.ui.showBanner("☠ TOXIC SPORE ZONE! -20 BIO-ENERGY (Returned to safe ground)", "warning", 2.7);
-            if (this.player.energy <= 0) {
-              this._triggerGameOver("Overcome by dormant fungal spores.");
-              return;
-            }
-          }
-          break;
-        }
-      }
-
-      // Active EMP Zone Collision (Level 2)
-      for (const ez of empZones) {
-        if (ez.state !== "active") continue;
-        const d = Math.hypot(this.player.x - ez.x, this.player.y - ez.y);
-        if (d <= ez.radius + this.player.radius * 0.35) {
-          const hit = this.player.takeDamage(15, false);
-          if (hit) {
-            this.effects.triggerHazardFlash(0.28);
-            this.ui.showBanner("⚡ EMP SURGE ZONE HIT! -15 BIO-ENERGY", "emp", 2.5);
-            this._triggerEMPPulse("EMP ZONE SURGE");
-            if (this.player.energy <= 0) {
-              this._triggerGameOver("Bio-core shorted out inside an EMP surge zone.");
-              return;
-            }
-          }
-          break;
-        }
-      }
-
-      // Exit Portal Check
-      if (this.level.exitOpen) {
-        const ex = this.level.config.exit;
-        if (Math.hypot(this.player.x - ex.x, this.player.y - ex.y) <= ex.radius + this.player.radius * 0.45) {
-          this._completeCurrentLevel();
-          return;
-        }
-      }
+      this._updateEMP(dt);
+      if (this._updateHazards(empZones)) return;
+      if (this._checkExitPortal()) return;
 
       this.ui.updateHUD({
         level: this.level,
@@ -500,6 +457,78 @@
         waveSystem: this.waveSystem,
         empCountdown: this.empCountdown
       });
+    }
+
+    _updateEMP(dt) {
+      if (!this.level.config.hasEMP) return;
+      this.empCountdown -= dt;
+      if (!this.empWarningShown && this.empCountdown <= GAME_BALANCE.EMP_WARN_THRESHOLD && this.empCountdown > 0) {
+        this.empWarningShown = true;
+        const targetId = this.switchSystem.lastUsedSwitchId;
+        const warnMsg = targetId
+          ? `⚡ EMP SURGE IMMINENT (3s) — ${targetId} TARGETED!`
+          : "⚡ EMP SURGE IMMINENT IN 3 SECONDS!";
+        this.ui.showBanner(warnMsg, "emp", 2.2);
+      }
+      if (this.empCountdown <= 0) {
+        this.empCountdown = this.level.config.empInterval;
+        this.empWarningShown = false;
+        this._triggerEMPPulse("PERIODIC EMP PULSE");
+      }
+    }
+
+    _updateHazards(empZones) {
+      for (const sp of this.level.config.sporeZones) {
+        const d = Math.hypot(this.player.x - sp.x, this.player.y - sp.y);
+        if (d <= sp.radius + this.player.radius * 0.4) {
+          const hit = this.player.takeDamage(GAME_BALANCE.DAMAGE_SPORE, true);
+          if (hit) {
+            this.audio.playDamage();
+            this.effects.triggerHazardFlash(0.4);
+            this.effects.triggerShake(9, 0.35);
+            this.effects.spawnBurst(sp.x, sp.y, "#c084fc", 24, 150);
+            this.ui.showBanner(
+              `☠ TOXIC SPORE ZONE! -${GAME_BALANCE.DAMAGE_SPORE} BIO-ENERGY (Returned to safe ground)`,
+              "warning",
+              2.7
+            );
+            if (this.player.energy <= 0) {
+              this._triggerGameOver("Overcome by dormant fungal spores.");
+              return true;
+            }
+          }
+          break;
+        }
+      }
+
+      for (const ez of empZones) {
+        if (ez.state !== "active") continue;
+        const d = Math.hypot(this.player.x - ez.x, this.player.y - ez.y);
+        if (d <= ez.radius + this.player.radius * 0.35) {
+          const hit = this.player.takeDamage(GAME_BALANCE.DAMAGE_EMP_ZONE, false);
+          if (hit) {
+            this.effects.triggerHazardFlash(0.28);
+            this.ui.showBanner(`⚡ EMP SURGE ZONE HIT! -${GAME_BALANCE.DAMAGE_EMP_ZONE} BIO-ENERGY`, "emp", 2.5);
+            this._triggerEMPPulse("EMP ZONE SURGE");
+            if (this.player.energy <= 0) {
+              this._triggerGameOver("Bio-core shorted out inside an EMP surge zone.");
+              return true;
+            }
+          }
+          break;
+        }
+      }
+      return false;
+    }
+
+    _checkExitPortal() {
+      if (!this.level.exitOpen) return false;
+      const ex = this.level.config.exit;
+      if (Math.hypot(this.player.x - ex.x, this.player.y - ex.y) <= ex.radius + this.player.radius * 0.45) {
+        this._completeCurrentLevel();
+        return true;
+      }
+      return false;
     }
 
     _render() {
@@ -634,6 +663,10 @@
       requestAnimationFrame((t) => this._loop(t));
     }
   }
+
+  global.GAME_STATES = GAME_STATES;
+  global.GAME_BALANCE = GAME_BALANCE;
+  global.MyceliumGame = MyceliumGame;
 
   window.addEventListener("DOMContentLoaded", () => {
     global.myceliumGame = new MyceliumGame();
