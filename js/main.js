@@ -78,14 +78,35 @@
 
         if (e.repeat) return;
 
-        if (e.code === "Escape") {
+        if (e.code === "KeyM") {
+          this.toggleSound();
+          return;
+        }
+
+        if (e.code === "Escape" || e.code === "KeyP") {
           if (this.state === "PLAYING" || this.state === "PAUSED") {
             this.togglePause();
-          } else if (this.state === "HOW_TO_PLAY" || this.state === "CONTROLS") {
+          } else if (e.code === "Escape" && (this.state === "HOW_TO_PLAY" || this.state === "CONTROLS")) {
             this.state = "MENU";
             this.ui.showScreen("MENU");
           }
           return;
+        }
+
+        if (e.code === "KeyR" && (this.state === "PLAYING" || this.state === "PAUSED" || this.state === "GAME_OVER")) {
+          this.startLevel(this.currentLevelNumber);
+          return;
+        }
+
+        if (e.code === "Enter" && document.activeElement === document.body) {
+          if (this.state === "LEVEL_COMPLETE") {
+            this.startLevel(2);
+            return;
+          }
+          if (this.state === "GAME_OVER") {
+            this.startLevel(this.currentLevelNumber);
+            return;
+          }
         }
 
         if (this.state !== "PLAYING") return;
