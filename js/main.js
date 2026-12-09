@@ -27,6 +27,7 @@
       this.destructiveRipples = 0;
       this.empPulses = 0;
       this.empCountdown = 0;
+      this.empWarningShown = false;
       this.interferometerCooldown = 0;
 
       this.campaignStats = {
@@ -124,6 +125,7 @@
       this.empPulses = 0;
       this.interferometerCooldown = 0;
       this.empCountdown = this.level.config.hasEMP ? this.level.config.empInterval : 0;
+      this.empWarningShown = false;
 
       this.waveState = this.waveSystem.propagate(this.level, this.switchSystem);
       this._snapCamera();
@@ -364,8 +366,17 @@
       // Periodic EMP timer in Level 2
       if (this.level.config.hasEMP) {
         this.empCountdown -= dt;
+        if (!this.empWarningShown && this.empCountdown <= 3.0 && this.empCountdown > 0) {
+          this.empWarningShown = true;
+          const targetId = this.switchSystem.lastUsedSwitchId;
+          const warnMsg = targetId
+            ? `⚡ EMP SURGE IMMINENT (3s) — ${targetId} TARGETED!`
+            : "⚡ EMP SURGE IMMINENT IN 3 SECONDS!";
+          this.ui.showBanner(warnMsg, "emp", 2.2);
+        }
         if (this.empCountdown <= 0) {
           this.empCountdown = this.level.config.empInterval;
+          this.empWarningShown = false;
           this._triggerEMPPulse("PERIODIC EMP PULSE");
         }
       }
@@ -500,6 +511,17 @@
         ctx.beginPath();
         ctx.arc(sp.x * sx, sp.y * sy, 3, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Active / charging EMP floor zones
+      const empZones = this.level.getActiveEMPZones(this.elapsedTime);
+      for (const ez of empZones) {
+        if (ez.state === "dormant") continue;
+        ctx.strokeStyle = ez.state === "active" ? "#ff77e9" : "rgba(192, 132, 252, 0.7)";
+        ctx.lineWidth = ez.state === "active" ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.arc(ez.x * sx, ez.y * sy, 4.2, 0, Math.PI * 2);
+        ctx.stroke();
       }
 
       // Interference nodes
