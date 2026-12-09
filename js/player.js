@@ -17,7 +17,9 @@
       this.vx = 0;
       this.vy = 0;
       this.facingAngle = 0;
+      this.targetFacingAngle = 0;
       this.walkCycle = 0;
+      this.speedRatio = 0;
       this.invulnTimer = 0;
       this.safeRecordTimer = 0;
     }
@@ -30,6 +32,9 @@
       this.energy = this.maxEnergy;
       this.vx = 0;
       this.vy = 0;
+      this.facingAngle = 0;
+      this.targetFacingAngle = 0;
+      this.speedRatio = 0;
       this.invulnTimer = 0;
       this.safeRecordTimer = 0;
     }
@@ -64,11 +69,15 @@
       if (Math.abs(this.vy) < 0.5 && !hasInput) this.vy = 0;
 
       if (hasInput) {
-        this.facingAngle = Math.atan2(iy, ix);
+        this.targetFacingAngle = Math.atan2(iy, ix);
       }
-      const speedRatio = Math.hypot(this.vx, this.vy) / this.speed;
-      if (speedRatio > 0.05) {
-        this.walkCycle += dt * (4 + 7 * speedRatio);
+      const TWO_PI = Math.PI * 2;
+      const angleDiff = ((((this.targetFacingAngle - this.facingAngle) % TWO_PI) + Math.PI * 3) % TWO_PI) - Math.PI;
+      this.facingAngle += angleDiff * Math.min(1, dt * 16);
+
+      this.speedRatio = Math.min(1, Math.hypot(this.vx, this.vy) / this.speed);
+      if (this.speedRatio > 0.05) {
+        this.walkCycle += dt * (4 + 7 * this.speedRatio);
       }
 
       const targetX = this.x + this.vx * dt;
@@ -130,20 +139,22 @@
     }
 
     render(ctx, time) {
-      const bob = Math.sin(this.walkCycle) * 1.8;
+      const idleBreath = Math.sin(time * 2.6) * 0.9;
+      const bob = Math.sin(this.walkCycle) * (1.8 * this.speedRatio) + idleBreath * (1 - this.speedRatio * 0.5);
+      const auraRadius = 46 + Math.sin(time * 3.1) * 2.5 + this.speedRatio * 4;
       const blinkSkip = this.invulnTimer > 0 && Math.floor(time * 16) % 2 === 0;
 
       ctx.save();
       ctx.translate(this.x, this.y);
 
       // Bioluminescent light aura
-      const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 46);
+      const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, auraRadius);
       aura.addColorStop(0, "rgba(16, 255, 176, 0.36)");
       aura.addColorStop(0.5, "rgba(0, 229, 255, 0.16)");
       aura.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(0, 0, 46, 0, Math.PI * 2);
+      ctx.arc(0, 0, auraRadius, 0, Math.PI * 2);
       ctx.fill();
 
       if (blinkSkip) {
@@ -152,14 +163,17 @@
 
       ctx.rotate(this.facingAngle);
 
-      // Trailing bioluminescent tendrils
+      // Trailing bioluminescent tendrils scaled by speed
+      const tendrilSpeed = 6 + this.speedRatio * 6;
+      const tendrilAmp = 2 + this.speedRatio * 2.5;
+      const tendrilReach = 19 + this.speedRatio * 5;
       for (let t = -1; t <= 1; t += 2) {
-        const wave = Math.sin(time * 8 + t) * 3;
+        const wave = Math.sin(time * tendrilSpeed + t) * tendrilAmp;
         ctx.strokeStyle = "rgba(0, 229, 255, 0.72)";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(-8, t * 5);
-        ctx.quadraticCurveTo(-15, t * 7 + wave, -21, t * 4 - wave);
+        ctx.quadraticCurveTo(-15, t * 7 + wave, -tendrilReach, t * 4 - wave);
         ctx.stroke();
       }
 
@@ -175,11 +189,12 @@
       ctx.stroke();
 
       // Glowing inner core
+      const corePulse = 5.2 + Math.sin(time * 4.2) * 0.45 + this.speedRatio * 0.4;
       ctx.shadowBlur = 10;
       ctx.shadowColor = "#80ffea";
       ctx.fillStyle = "#9efff0";
       ctx.beginPath();
-      ctx.arc(2, bob * 0.4, 5.4, 0, Math.PI * 2);
+      ctx.arc(2, bob * 0.4, corePulse, 0, Math.PI * 2);
       ctx.fill();
 
       // Visor / directional antennae eyes
