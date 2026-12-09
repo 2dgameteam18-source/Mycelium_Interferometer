@@ -10,35 +10,75 @@
     270: "#34d399"  // Emerald three-quarter phase
   };
 
-  function getPolylineLength(pts) {
-    let total = 0;
-    for (let i = 0; i < pts.length - 1; i++) {
-      total += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
-    }
-    return total;
+  const pathMetricsCache = new WeakMap();
+
+  function normalizePhase(deg) {
+    return ((deg % 360) + 360) % 360;
   }
 
-  function samplePolyline(pts, dist) {
-    let rem = dist;
+  function getPhaseDifference(phaseA, phaseB) {
+    const diff = Math.abs(normalizePhase(phaseA) - normalizePhase(phaseB));
+    return diff > 180 ? 360 - diff : diff;
+  }
+
+  function isAntiPhase(phaseA, phaseB) {
+    return getPhaseDifference(phaseA, phaseB) === 180;
+  }
+
+  function getPolylineMetrics(pts) {
+    if (!pts || pts.length === 0) return { segments: [], totalLength: 0, last: { x: 0, y: 0 } };
+    const cached = pathMetricsCache.get(pts);
+    if (cached) return cached;
+
+    const segments = [];
+    let totalLength = 0;
     for (let i = 0; i < pts.length - 1; i++) {
       const ax = pts[i].x;
       const ay = pts[i].y;
       const bx = pts[i + 1].x;
       const by = pts[i + 1].y;
-      const segLen = Math.hypot(bx - ax, by - ay);
-      if (segLen === 0) continue;
-      if (rem <= segLen || i === pts.length - 2) {
-        const t = Math.max(0, Math.min(1, rem / segLen));
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len = Math.hypot(dx, dy);
+      if (len === 0) continue;
+      segments.push({
+        ax,
+        ay,
+        dx,
+        dy,
+        len,
+        startDist: totalLength,
+        endDist: totalLength + len,
+        nx: -dy / len,
+        ny: dx / len
+      });
+      totalLength += len;
+    }
+
+    const metrics = {
+      segments,
+      totalLength,
+      last: pts[pts.length - 1]
+    };
+    pathMetricsCache.set(pts, metrics);
+    return metrics;
+  }
+
+  function samplePolyline(metrics, dist) {
+    const { segments, last } = metrics;
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      if (dist <= seg.endDist || i === segments.length - 1) {
+        const t = Math.max(0, Math.min(1, (dist - seg.startDist) / seg.len));
         return {
-          x: ax + (bx - ax) * t,
-          y: ay + (by - ay) * t,
-          angle: Math.atan2(by - ay, bx - ax)
+          x: seg.ax + seg.dx * t,
+          y: seg.ay + seg.dy * t,
+          nx: seg.nx,
+          ny: seg.ny
         };
       }
-      rem -= segLen;
     }
-    const last = pts[pts.length - 1];
-    return { x: last.x, y: last.y, angle: 0 };
+    return { x: last.x, y: last.y, nx: 0, ny: 1 };
   }
 
   class WaveSystem {
@@ -109,7 +149,7 @@
         const sw = switchSystem.getById(switchId);
         if (!sw) continue;
         const opt = switchSystem.getActiveOrientation(sw);
-        const outPhase = ((incomingPhase + opt.phaseShift) % 360 + 360) % 360;
+        const outPhase = normalizePhase(incomingPhase + opt.phaseShift);
 
         this.activeBranches.push({
           path: opt.path,
@@ -131,8 +171,7 @@
       for (const id of Object.keys(this.interferenceStatus)) {
         const info = this.interferenceStatus[id];
         if (info.phases.length >= 2) {
-          const diff = Math.abs(info.phases[0] - info.phases[1]) % 360;
-          if (diff === 180) {
+          if (isAntiPhase(info.phases[0], info.phases[1])) {
             info.aligned = true;
             info.clashing = false;
           } else {
@@ -260,18 +299,20 @@
         ctx.shadowBlur = 0;
 
         // Animated traveling sine wave along path
-        const totalLen = getPolylineLength(pts);
+        const metrics = getPolylineMetrics(pts);
+        const totalLen = metrics.totalLength;
+        if (totalLen <= 0) continue;
         const step = 6;
         ctx.strokeStyle = "#ffffff";
         ctx.globalAlpha = 0.65;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         for (let d = 0; d <= totalLen; d += step) {
-          const s = samplePolyline(pts, d);
+          const s = samplePolyline(metrics, d);
           const env = Math.sin((d / totalLen) * Math.PI); // taper neatly at endpoints
           const offset = Math.sin(d * 0.11 - time * 7.5 + (branch.phase * Math.PI) / 180) * 5.5 * env;
-          const wx = s.x - Math.sin(s.angle) * offset;
-          const wy = s.y + Math.cos(s.angle) * offset;
+          const wx = s.x + s.nx * offset;
+          const wy = s.y + s.ny * offset;
           if (d === 0) ctx.moveTo(wx, wy);
           else ctx.lineTo(wx, wy);
         }
@@ -285,7 +326,7 @@
         ctx.shadowColor = baseColor;
         ctx.globalAlpha = 0.95;
         for (let d = offsetStart; d < totalLen; d += spacing) {
-          const s = samplePolyline(pts, d);
+          const s = samplePolyline(metrics, d);
           ctx.beginPath();
           ctx.arc(s.x, s.y, 3.2, 0, Math.PI * 2);
           ctx.fill();
@@ -298,4 +339,5 @@
   }
 
   global.WaveSystem = WaveSystem;
+  global.WaveMath = { normalizePhase, getPhaseDifference, isAntiPhase };
 })(window);
