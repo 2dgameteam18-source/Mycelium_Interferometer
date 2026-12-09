@@ -85,6 +85,7 @@
     constructor() {
       this.activeBranches = [];
       this.energizedSpores = new Set();
+      this.energizedDissipators = new Set();
       this.interferenceStatus = {};
       this.stabilizedLocked = false;
     }
@@ -92,6 +93,7 @@
     reset() {
       this.activeBranches = [];
       this.energizedSpores = new Set();
+      this.energizedDissipators = new Set();
       this.interferenceStatus = {};
       this.stabilizedLocked = false;
     }
@@ -99,12 +101,15 @@
     propagate(level, switchSystem) {
       this.activeBranches = [];
       this.energizedSpores = new Set();
+      this.energizedDissipators = new Set();
       this.interferenceStatus = {};
 
       for (const node of level.config.interferencePoints) {
         this.interferenceStatus[node.id] = {
           node,
           phases: [],
+          inputs: [],
+          phaseDelta: null,
           aligned: false,
           clashing: false,
           stabilized: false
@@ -124,14 +129,21 @@
 
         if (src.fixedBranches) {
           for (const fb of src.fixedBranches) {
+            const fbPhase = normalizePhase(fb.phase);
             this.activeBranches.push({
               path: fb.path,
-              phase: fb.phase,
+              phase: fbPhase,
               targetType: "interference",
-              targetId: fb.targetId
+              targetId: fb.targetId,
+              sourceId: src.id
             });
             if (this.interferenceStatus[fb.targetId]) {
-              this.interferenceStatus[fb.targetId].phases.push(fb.phase);
+              this.interferenceStatus[fb.targetId].phases.push(fbPhase);
+              this.interferenceStatus[fb.targetId].inputs.push({
+                sourceId: src.id,
+                phase: fbPhase,
+                slot: fb.slot || "fixed"
+              });
             }
           }
         }
@@ -155,13 +167,21 @@
           path: opt.path,
           phase: outPhase,
           targetType: opt.targetType,
-          targetId: opt.targetId
+          targetId: opt.targetId,
+          sourceId: sw.id
         });
 
         if (opt.targetType === "interference" && this.interferenceStatus[opt.targetId]) {
           this.interferenceStatus[opt.targetId].phases.push(outPhase);
+          this.interferenceStatus[opt.targetId].inputs.push({
+            sourceId: sw.id,
+            phase: outPhase,
+            slot: opt.slot || "switch"
+          });
         } else if (opt.targetType === "spore") {
           this.energizedSpores.add(opt.targetId);
+        } else if (opt.targetType === "dissipator") {
+          this.energizedDissipators.add(opt.targetId);
         } else if (opt.targetType === "switch") {
           queue.push({ switchId: opt.targetId, incomingPhase: outPhase });
         }
@@ -171,7 +191,8 @@
       for (const id of Object.keys(this.interferenceStatus)) {
         const info = this.interferenceStatus[id];
         if (info.phases.length >= 2) {
-          if (isAntiPhase(info.phases[0], info.phases[1])) {
+          info.phaseDelta = getPhaseDifference(info.phases[0], info.phases[1]);
+          if (info.phases.length === 2 && isAntiPhase(info.phases[0], info.phases[1])) {
             info.aligned = true;
             info.clashing = false;
           } else {
@@ -180,6 +201,7 @@
             allAligned = false;
           }
         } else {
+          info.phaseDelta = null;
           info.aligned = false;
           info.clashing = false;
           allAligned = false;
@@ -198,7 +220,22 @@
       return {
         allAligned,
         interferenceStatus: this.interferenceStatus,
-        energizedSpores: this.energizedSpores
+        energizedSpores: this.energizedSpores,
+        energizedDissipators: this.energizedDissipators
+      };
+    }
+
+    getNodeSummary(nodeId) {
+      const info = this.interferenceStatus[nodeId];
+      if (!info) return null;
+      return {
+        id: nodeId,
+        phases: info.phases.slice(),
+        inputs: info.inputs.slice(),
+        phaseDelta: info.phaseDelta,
+        aligned: info.aligned,
+        clashing: info.clashing,
+        stabilized: info.stabilized
       };
     }
 
