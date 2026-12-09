@@ -440,9 +440,28 @@
     return { x: cx, y: cy, distSq };
   }
 
+  function validateLevelConfig(cfg) {
+    if (!cfg || !cfg.start || !cfg.exit) {
+      throw new Error(`Invalid level config: missing start/exit for level ${cfg && cfg.id}`);
+    }
+    if (!Array.isArray(cfg.chambers) || !Array.isArray(cfg.corridors) || !Array.isArray(cfg.switches)) {
+      throw new Error(`Invalid level config arrays for level ${cfg.id}`);
+    }
+    return cfg;
+  }
+
+  function getLevelIds() {
+    return Object.keys(LEVEL_CONFIGS).map(Number).sort((a, b) => a - b);
+  }
+
+  function getLevelConfig(levelNumber) {
+    const cfg = LEVEL_CONFIGS[levelNumber] || LEVEL_CONFIGS[1];
+    return validateLevelConfig(cfg);
+  }
+
   class Level {
     constructor(levelNumber) {
-      this.config = LEVEL_CONFIGS[levelNumber] || LEVEL_CONFIGS[1];
+      this.config = getLevelConfig(levelNumber);
       this.id = this.config.id;
       this.name = this.config.name;
       this.subtitle = this.config.subtitle;
@@ -451,6 +470,21 @@
       this.exitOpen = false;
       this.exitAnim = 0;
       this.roots = this._generateRoots();
+    }
+
+    getChamberById(id) {
+      return this.config.chambers.find((c) => c.id === id) || null;
+    }
+
+    getMetadata() {
+      return {
+        id: this.id,
+        name: this.name,
+        hasEMP: Boolean(this.config.hasEMP),
+        switchCount: this.config.switches.length,
+        interferenceCount: this.config.interferencePoints.length,
+        sporeZoneCount: this.config.sporeZones.length
+      };
     }
 
     _generateRoots() {
@@ -959,5 +993,7 @@
   }
 
   global.LEVEL_CONFIGS = LEVEL_CONFIGS;
+  global.getLevelIds = getLevelIds;
+  global.getLevelConfig = getLevelConfig;
   global.Level = Level;
 })(window);
