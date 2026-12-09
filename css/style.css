@@ -14,13 +14,20 @@
   --bg-deep: #03090f;
   --bg-panel: rgba(7, 20, 32, 0.86);
   --bg-card: rgba(9, 26, 40, 0.9);
+  --surface-subtle: rgba(4, 15, 26, 0.78);
   --border-cyan: rgba(0, 229, 255, 0.28);
   --border-strong: rgba(0, 229, 255, 0.55);
+  --border-emerald: rgba(16, 255, 176, 0.5);
+  --border-violet: rgba(179, 102, 255, 0.52);
   --cyan: #00e5ff;
   --emerald: #10ffb0;
   --violet: #b366ff;
   --crimson: #ff3e6c;
   --amber: #ffb830;
+  --glow-cyan: rgba(0, 229, 255, 0.48);
+  --glow-emerald: rgba(16, 255, 176, 0.48);
+  --glow-violet: rgba(179, 102, 255, 0.48);
+  --glow-crimson: rgba(255, 62, 108, 0.48);
   --text-main: #e6fbff;
   --text-dim: #88b5c4;
   --font-ui: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
@@ -379,7 +386,7 @@ body {
   align-items: center;
   gap: 10px;
   background: rgba(25, 12, 46, 0.86);
-  border: 1px solid rgba(179, 102, 255, 0.52);
+  border: 1px solid var(--border-violet);
   border-radius: 10px;
   padding: 6px 12px;
   min-width: 245px;
@@ -448,19 +455,19 @@ body {
 .hud-banner.warning {
   border-color: var(--crimson);
   color: #ffd0dc;
-  box-shadow: 0 0 26px rgba(255, 62, 108, 0.5);
+  box-shadow: 0 0 26px var(--glow-crimson);
 }
 
 .hud-banner.emp {
   border-color: var(--violet);
   color: #ebd4ff;
-  box-shadow: 0 0 26px rgba(179, 102, 255, 0.55);
+  box-shadow: 0 0 26px var(--glow-violet);
 }
 
 .hud-banner.success {
   border-color: var(--emerald);
   color: #caffeb;
-  box-shadow: 0 0 26px rgba(16, 255, 176, 0.5);
+  box-shadow: 0 0 26px var(--glow-emerald);
 }
 
 @keyframes bannerPop {
@@ -747,9 +754,9 @@ kbd {
 }
 
 .how-item {
-  background: rgba(4, 15, 26, 0.78);
+  background: var(--surface-subtle);
   border: 1px solid rgba(0, 229, 255, 0.18);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 14px;
 }
 
@@ -807,13 +814,13 @@ kbd {
 
 .status-pill.emerald {
   background: rgba(16, 255, 176, 0.14);
-  border: 1px solid rgba(16, 255, 176, 0.5);
+  border: 1px solid var(--border-emerald);
   color: var(--emerald);
 }
 
 .status-pill.cyan {
   background: rgba(0, 229, 255, 0.14);
-  border: 1px solid rgba(0, 229, 255, 0.5);
+  border: 1px solid var(--border-strong);
   color: var(--cyan);
 }
 
@@ -832,17 +839,17 @@ kbd {
 
 .glow-cyan {
   color: var(--cyan);
-  text-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
+  text-shadow: 0 0 14px var(--glow-cyan);
 }
 
 .glow-emerald {
   color: var(--emerald);
-  text-shadow: 0 0 14px rgba(16, 255, 176, 0.5);
+  text-shadow: 0 0 14px var(--glow-emerald);
 }
 
 .glow-crimson {
   color: #ff6b8f;
-  text-shadow: 0 0 14px rgba(255, 62, 108, 0.5);
+  text-shadow: 0 0 14px var(--glow-crimson);
 }
 
 .stats-grid {
