@@ -92,6 +92,10 @@
       window.addEventListener("blur", () => {
         this.keys = {};
       });
+
+      document.addEventListener("visibilitychange", () => {
+        this.audio.handleVisibilityChange(document.hidden);
+      });
     }
 
     toggleSound() {
@@ -134,6 +138,7 @@
     startLevel(levelNumber) {
       this.audio.init();
       this.audio.startMusic();
+      this.audio.setMusicDucked(false);
       this.keys = {};
       this._setupLevel(levelNumber);
       this.state = "PLAYING";
@@ -156,9 +161,11 @@
       if (this.state === "PLAYING") {
         this.state = "PAUSED";
         this.keys = {};
+        this.audio.setMusicDucked(true);
         this.ui.showScreen("PAUSED");
       } else if (this.state === "PAUSED") {
         this.state = "PLAYING";
+        this.audio.setMusicDucked(false);
         this.ui.showScreen("PLAYING");
       }
     }
@@ -166,6 +173,7 @@
     goToMainMenu() {
       this.keys = {};
       this.state = "MENU";
+      this.audio.setMusicDucked(true);
       this.effects.resetTransient();
       this.ui.showScreen("MENU");
     }

@@ -13,6 +13,8 @@
       this.musicRunning = false;
       this.musicTimer = null;
       this.musicNodes = [];
+      this.musicCleanupNodes = [];
+      this.wasSuspendedByTab = false;
     }
 
     init() {
@@ -33,6 +35,19 @@
       this.musicGain.gain.value = 0.2;
       this.musicGain.connect(this.masterGain);
       this.hasStereoPanner = typeof this.ctx.createStereoPanner === "function";
+    }
+
+    handleVisibilityChange(hidden) {
+      if (!this.ctx) return;
+      if (hidden) {
+        if (this.ctx.state === "running") {
+          this.wasSuspendedByTab = true;
+          this.ctx.suspend().catch(() => {});
+        }
+      } else if (this.wasSuspendedByTab && this.enabled) {
+        this.wasSuspendedByTab = false;
+        this.ctx.resume().catch(() => {});
+      }
     }
 
     setMusicDucked(ducked) {
@@ -80,6 +95,7 @@
       lfoGain.connect(filter.frequency);
       lfo.start();
       this.musicNodes.push(lfo);
+      this.musicCleanupNodes.push(lfo, lfoGain, filter);
 
       padFreqs.forEach((freq, i) => {
         const osc = this.ctx.createOscillator();
@@ -91,6 +107,7 @@
         g.connect(filter);
         osc.start();
         this.musicNodes.push(osc);
+        this.musicCleanupNodes.push(osc, g);
       });
 
       const shimmerNotes = [440, 523.25, 659.25, 783.99, 659.25, 587.33];
@@ -123,13 +140,20 @@
       this.musicNodes.forEach((node) => {
         try { node.stop(); } catch (_) {}
       });
+      this.musicCleanupNodes.forEach((node) => {
+        try { node.disconnect(); } catch (_) {}
+      });
       this.musicNodes = [];
+      this.musicCleanupNodes = [];
     }
 
     _tone(freq, endFreq, duration, type = "sine", vol = 0.25, delay = 0, pan = 0) {
       if (!this.enabled) return;
       this.init();
-      if (!this.ctx) return;
+      if (!this.ctx || this.ctx.state === "closed") return;
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
       const now = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
