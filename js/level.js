@@ -713,9 +713,17 @@
       this._renderMushrooms(ctx, time);
 
       // Dissipator vents
-      for (const d of this.config.dissipators) {
+      for (let i = 0; i < this.config.dissipators.length; i++) {
+        const d = this.config.dissipators[i];
+        const ventPulse = 0.5 + 0.5 * Math.sin(time * 3 + i);
         ctx.save();
-        ctx.strokeStyle = "rgba(100, 175, 200, 0.45)";
+        ctx.strokeStyle = `rgba(100, 175, 200, ${0.2 + ventPulse * 0.25})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 19 + ventPulse * 4, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(100, 175, 200, 0.55)";
         ctx.fillStyle = "rgba(10, 34, 48, 0.9)";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -968,40 +976,42 @@
         ctx.restore();
       }
 
-      // 5. Exit Portal
+      // 5. Exit Portal (smoothly animated via this.exitAnim)
       const ex = this.config.exit;
       ctx.save();
       const open = this.exitOpen;
-      const r = ex.radius;
+      const anim = this.exitAnim;
+      const r = ex.radius + anim * 2;
       const portalColor = open ? "#10ffb0" : "#4e6d7d";
 
-      if (open) {
-        const swirl = ctx.createRadialGradient(ex.x, ex.y, 4, ex.x, ex.y, r + 24);
-        swirl.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-        swirl.addColorStop(0.35, "rgba(16, 255, 176, 0.72)");
-        swirl.addColorStop(0.7, "rgba(0, 212, 255, 0.35)");
+      if (anim > 0.02) {
+        const swirlRadius = r + 24 * anim;
+        const swirl = ctx.createRadialGradient(ex.x, ex.y, 4, ex.x, ex.y, swirlRadius);
+        swirl.addColorStop(0, `rgba(255, 255, 255, ${0.95 * anim})`);
+        swirl.addColorStop(0.35, `rgba(16, 255, 176, ${0.72 * anim})`);
+        swirl.addColorStop(0.7, `rgba(0, 212, 255, ${0.35 * anim})`);
         swirl.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = swirl;
         ctx.beginPath();
-        ctx.arc(ex.x, ex.y, r + 24, 0, Math.PI * 2);
+        ctx.arc(ex.x, ex.y, swirlRadius, 0, Math.PI * 2);
         ctx.fill();
       }
 
       ctx.strokeStyle = portalColor;
-      ctx.lineWidth = open ? 3.5 : 2;
-      ctx.shadowBlur = open ? 18 : 0;
+      ctx.lineWidth = 2 + anim * 1.5;
+      ctx.shadowBlur = 18 * anim;
       ctx.shadowColor = "#10ffb0";
       ctx.beginPath();
       ctx.arc(ex.x, ex.y, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Rotating portal blades when open
+      // Rotating portal blades accelerated by exitAnim
       for (let i = 0; i < 4; i++) {
-        const a = (open ? time * 2.5 : 0.4) + (i * Math.PI) / 2;
-        ctx.strokeStyle = open ? "#a7ffea" : "#405b69";
+        const a = (anim > 0.01 ? time * (0.6 + 1.9 * anim) : 0.4) + (i * Math.PI) / 2;
+        ctx.strokeStyle = anim > 0.4 ? "#a7ffea" : "#405b69";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(ex.x, ex.y, r * 0.65, a, a + 0.8);
+        ctx.arc(ex.x, ex.y, r * (0.55 + 0.1 * anim), a, a + 0.8);
         ctx.stroke();
       }
 
