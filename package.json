@@ -1,0 +1,15 @@
+{
+  "name": "mycelium-interferometer",
+  "version": "1.0.0",
+  "description": "A 2D top-down bioluminescent wave-interference action-puzzle game built with HTML5, CSS3, Vanilla JavaScript, HTML5 Canvas, and Web Audio API.",
+  "scripts": {
+    "test": "node --test tests/player-game.test.js tests/wave-switch.test.js"
+  },
+  "keywords": [
+    "html5-canvas",
+    "web-audio-api",
+    "puzzle-game",
+    "vanilla-javascript"
+  ],
+  "license": "MIT"
+}

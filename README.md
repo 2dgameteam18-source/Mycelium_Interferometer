@@ -69,3 +69,7 @@ Requires Node.js (v18+):
 ```bash
 node --test tests/player-game.test.js tests/wave-switch.test.js
 ```
+
+## Release Notes
+
+- **v1.0.0**: Complete 2-sector campaign, deterministic 180° wave-interference solver, EMP lock & floor zone mechanics, Web Audio synthesizer, responsive touch controls, accessibility support, offscreen canvas & HUD optimizations, and automated Node.js test coverage.
