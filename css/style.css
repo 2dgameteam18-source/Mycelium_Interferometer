@@ -25,6 +25,11 @@
   --text-dim: #88b5c4;
   --font-ui: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "Consolas", "Cascadia Code", monospace;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-lg: 1.375rem;
+  --text-display: 2.375rem;
 
   /* Spacing & Radii */
   --space-xs: 6px;
@@ -65,6 +70,9 @@ body {
   background: radial-gradient(circle at 50% 40%, #071926 0%, #02060b 75%, #010306 100%);
   color: var(--text-main);
   font-family: var(--font-ui);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 #game-shell {
@@ -188,22 +196,25 @@ body {
 
 .hud-label {
   font-size: 10px;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
   color: var(--text-dim);
   font-weight: 700;
   margin-bottom: 3px;
 }
 
 .hud-value {
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 700;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.7px;
+  line-height: 1.25;
 }
 
 .hud-sub {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: #a8d4e0;
-  margin-top: 2px;
+  margin-top: 3px;
+  line-height: 1.35;
 }
 
 .hud-metrics-card {
@@ -256,12 +267,14 @@ body {
 
 .metric-num {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--text-main);
 }
 
 .metric-big {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 18px;
   font-weight: 800;
 }
@@ -393,6 +406,7 @@ body {
 
 .emp-text {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: #f3e8ff;
   white-space: nowrap;
@@ -541,10 +555,10 @@ kbd {
 }
 
 .game-title {
-  font-size: 38px;
+  font-size: var(--text-display);
   line-height: 1.08;
   font-weight: 900;
-  letter-spacing: 2px;
+  letter-spacing: 2.2px;
   color: #f0fdff;
   text-shadow: 0 0 24px rgba(0, 229, 255, 0.45);
 }
@@ -650,8 +664,8 @@ kbd {
 }
 
 .modal-header h2 {
-  font-size: 22px;
-  letter-spacing: 1.5px;
+  font-size: var(--text-lg);
+  letter-spacing: 1.6px;
   color: var(--cyan);
 }
 
@@ -808,6 +822,7 @@ kbd {
 
 .stat-value {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 16px;
   font-weight: 800;
   color: var(--text-main);
