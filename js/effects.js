@@ -190,12 +190,20 @@
       this.ambientSpores = [];
       this.particles = [];
       this.rings = [];
+      this.maxParticles = 260;
+      this.maxRings = 32;
       this.shakeTime = 0;
+      this.shakeDuration = 0.4;
       this.shakeIntensity = 0;
       this.empDistortionTime = 0;
       this.hazardFlashTime = 0;
       this.empOverlay = document.getElementById("emp-distortion-overlay");
       this.hazardOverlay = document.getElementById("hazard-flash-overlay");
+      this.reducedMotion = Boolean(
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
     }
 
     initAmbient(worldWidth, worldHeight, count = 75) {
@@ -218,6 +226,7 @@
       this.particles = [];
       this.rings = [];
       this.shakeTime = 0;
+      this.shakeDuration = 0.4;
       this.shakeIntensity = 0;
       this.empDistortionTime = 0;
       this.hazardFlashTime = 0;
@@ -227,22 +236,29 @@
 
     spawnBurst(x, y, color = "#00e5ff", count = 18, speed = 130) {
       for (let i = 0; i < count; i++) {
+        if (this.particles.length >= this.maxParticles) {
+          this.particles.shift();
+        }
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
         const spd = speed * (0.4 + Math.random() * 0.8);
+        const life = 0.45 + Math.random() * 0.45;
         this.particles.push({
           x,
           y,
           vx: Math.cos(angle) * spd,
           vy: Math.sin(angle) * spd,
           r: 2 + Math.random() * 3,
-          life: 0.45 + Math.random() * 0.45,
-          maxLife: 0.9,
+          life,
+          maxLife: life,
           color
         });
       }
     }
 
     spawnRing(x, y, maxRadius = 110, color = "#00e5ff", duration = 0.65, lineWidth = 4) {
+      if (this.rings.length >= this.maxRings) {
+        this.rings.shift();
+      }
       this.rings.push({
         x,
         y,
@@ -256,8 +272,10 @@
     }
 
     triggerShake(intensity = 9, duration = 0.4) {
+      if (this.reducedMotion) return;
       this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
       this.shakeTime = Math.max(this.shakeTime, duration);
+      this.shakeDuration = Math.max(this.shakeDuration, duration);
     }
 
     triggerEMPDistortion(duration = 0.9) {
@@ -280,12 +298,13 @@
         if (s.x > worldWidth + 10) s.x = -10;
       }
 
+      const drag = Math.pow(0.94, dt * 60);
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vx *= 0.94;
-        p.vy *= 0.94;
+        p.vx *= drag;
+        p.vy *= drag;
         p.life -= dt;
         if (p.life <= 0) this.particles.splice(i, 1);
       }
@@ -300,7 +319,10 @@
 
       if (this.shakeTime > 0) {
         this.shakeTime = Math.max(0, this.shakeTime - dt);
-        if (this.shakeTime === 0) this.shakeIntensity = 0;
+        if (this.shakeTime === 0) {
+          this.shakeIntensity = 0;
+          this.shakeDuration = 0.4;
+        }
       }
 
       if (this.empDistortionTime > 0) {
@@ -319,8 +341,9 @@
     }
 
     getShakeOffset() {
-      if (this.shakeTime <= 0) return { x: 0, y: 0 };
-      const mag = this.shakeIntensity * (this.shakeTime / 0.4);
+      if (this.shakeTime <= 0 || this.reducedMotion) return { x: 0, y: 0 };
+      const denom = Math.max(0.05, this.shakeDuration);
+      const mag = this.shakeIntensity * (this.shakeTime / denom);
       return {
         x: (Math.random() - 0.5) * 2 * mag,
         y: (Math.random() - 0.5) * 2 * mag
