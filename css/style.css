@@ -573,10 +573,44 @@ kbd {
 
 .game-subtitle {
   margin-top: 10px;
-  margin-bottom: 26px;
+  margin-bottom: 16px;
   font-size: 14px;
   color: #9ad1de;
   letter-spacing: 0.7px;
+}
+
+.menu-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.meta-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 229, 255, 0.09);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  color: #a6e9f7;
+}
+
+.menu-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.menu-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 20%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--emerald), transparent);
+  opacity: 0.75;
 }
 
 .menu-buttons {

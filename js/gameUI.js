@@ -67,9 +67,18 @@
     updateSoundButtons(enabled) {
       const text = enabled ? "SOUND: ON" : "SOUND: OFF";
       const icon = enabled ? "🔊" : "🔇";
-      if (this.soundBtns[0]) this.soundBtns[0].textContent = text;
-      if (this.soundBtns[1]) this.soundBtns[1].textContent = text;
-      if (this.soundBtns[2]) this.soundBtns[2].textContent = icon;
+      if (this.soundBtns[0]) {
+        this.soundBtns[0].textContent = text;
+        this.soundBtns[0].setAttribute("aria-pressed", String(enabled));
+      }
+      if (this.soundBtns[1]) {
+        this.soundBtns[1].textContent = text;
+        this.soundBtns[1].setAttribute("aria-pressed", String(enabled));
+      }
+      if (this.soundBtns[2]) {
+        this.soundBtns[2].textContent = icon;
+        this.soundBtns[2].setAttribute("aria-pressed", String(enabled));
+      }
     }
 
     showScreen(state) {
