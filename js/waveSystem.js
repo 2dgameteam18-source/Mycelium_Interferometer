@@ -120,11 +120,13 @@
       const visitedSwitches = new Set();
 
       for (const src of level.config.sources) {
+        const srcPhase = normalizePhase(src.phase);
         this.activeBranches.push({
           path: src.path,
-          phase: src.phase,
+          phase: srcPhase,
           targetType: "switch",
-          targetId: src.targetSwitch
+          targetId: src.targetSwitch,
+          sourceId: src.id
         });
 
         if (src.fixedBranches) {
@@ -149,7 +151,7 @@
         }
 
         if (src.targetSwitch) {
-          queue.push({ switchId: src.targetSwitch, incomingPhase: src.phase });
+          queue.push({ switchId: src.targetSwitch, incomingPhase: srcPhase });
         }
       }
 
@@ -187,8 +189,9 @@
         }
       }
 
-      let allAligned = true;
-      for (const id of Object.keys(this.interferenceStatus)) {
+      const statusIds = Object.keys(this.interferenceStatus);
+      let allAligned = statusIds.length > 0;
+      for (const id of statusIds) {
         const info = this.interferenceStatus[id];
         if (info.phases.length >= 2) {
           info.phaseDelta = getPhaseDifference(info.phases[0], info.phases[1]);
@@ -347,7 +350,8 @@
         for (let d = 0; d <= totalLen; d += step) {
           const s = samplePolyline(metrics, d);
           const env = Math.sin((d / totalLen) * Math.PI); // taper neatly at endpoints
-          const offset = Math.sin(d * 0.11 - time * 7.5 + (branch.phase * Math.PI) / 180) * 5.5 * env;
+          // Anchor spatial phase to branch end so anti-phase waves arrive in visual opposition
+          const offset = Math.sin((d - totalLen) * 0.11 - time * 7.5 + (branch.phase * Math.PI) / 180) * 5.5 * env;
           const wx = s.x + s.nx * offset;
           const wy = s.y + s.ny * offset;
           if (d === 0) ctx.moveTo(wx, wy);
