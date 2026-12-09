@@ -32,6 +32,13 @@
       this.musicGain = this.ctx.createGain();
       this.musicGain.gain.value = 0.2;
       this.musicGain.connect(this.masterGain);
+      this.hasStereoPanner = typeof this.ctx.createStereoPanner === "function";
+    }
+
+    setMusicDucked(ducked) {
+      if (!this.musicGain || !this.ctx) return;
+      const target = ducked ? 0.08 : 0.2;
+      this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.12);
     }
 
     setEnabled(enabled) {
@@ -119,7 +126,7 @@
       this.musicNodes = [];
     }
 
-    _tone(freq, endFreq, duration, type = "sine", vol = 0.25, delay = 0) {
+    _tone(freq, endFreq, duration, type = "sine", vol = 0.25, delay = 0, pan = 0) {
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
@@ -135,7 +142,16 @@
       gain.gain.linearRampToValueAtTime(vol, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+
+      if (this.hasStereoPanner && pan !== 0) {
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), now);
+        gain.connect(panner);
+        panner.connect(this.masterGain);
+      } else {
+        gain.connect(this.masterGain);
+      }
+
       osc.start(now);
       osc.stop(now + duration + 0.02);
     }
@@ -143,6 +159,10 @@
     playSwitch() {
       this._tone(520, 880, 0.12, "triangle", 0.22);
       this._tone(980, 1240, 0.09, "sine", 0.14, 0.04);
+    }
+
+    playUnlock() {
+      this._tone(660, 990, 0.14, "sine", 0.14);
     }
 
     playWaveMove() {

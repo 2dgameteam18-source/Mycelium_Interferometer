@@ -360,6 +360,7 @@
       // Switch update & auto-unlock notifications
       const unlocked = this.switchSystem.update(dt);
       if (unlocked.length > 0) {
+        this.audio.playUnlock();
         this.ui.showBanner(`✓ ${unlocked.map((s) => s.id).join(", ")} UNLOCKED!`, "info", 2.0);
       }
 
