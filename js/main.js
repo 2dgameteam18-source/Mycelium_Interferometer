@@ -145,6 +145,16 @@
       this.audio.startMusic();
       this.audio.setMusicDucked(false);
       this.keys = {};
+      if (levelNumber === 1) {
+        this.campaignStats = {
+          totalTime: 0,
+          totalInteractions: 0,
+          totalRipples: 0,
+          empPulses: 0
+        };
+      }
+      this._lastFrame = performance.now();
+      this.ui.clearBanner();
       this._setupLevel(levelNumber);
       this.state = "PLAYING";
       this.ui.showScreen("PLAYING");
@@ -181,6 +191,7 @@
       this.state = "MENU";
       this.audio.setMusicDucked(true);
       this.effects.resetTransient();
+      this.ui.clearBanner();
       this.ui.showScreen("MENU");
     }
 
@@ -281,6 +292,9 @@
     _triggerGameOver(reason) {
       this.state = "GAME_OVER";
       this.keys = {};
+      this.audio.setMusicDucked(true);
+      this.effects.resetTransient();
+      this.ui.clearBanner();
       this.ui.showGameOver(reason);
     }
 

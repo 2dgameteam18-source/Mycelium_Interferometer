@@ -103,6 +103,13 @@
       this.bannerTimer = duration;
     }
 
+    clearBanner() {
+      this.bannerTimer = 0;
+      if (this.hudBanner) {
+        this.hudBanner.classList.add("hidden");
+      }
+    }
+
     updateBanner(dt) {
       if (this.bannerTimer > 0) {
         this.bannerTimer = Math.max(0, this.bannerTimer - dt);
