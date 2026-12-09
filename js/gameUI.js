@@ -118,10 +118,13 @@
       const stats = waveSystem.getStats(level);
       if (level.exitOpen) {
         this.hudObjective.textContent = "Network harmonized! Enter the Exit Portal.";
+        this.hudObjective.classList.add("ready");
       } else if (stats.alignedCount === stats.total) {
         this.hudObjective.textContent = "All nodes aligned! Press SPACE to activate Interferometer.";
+        this.hudObjective.classList.add("ready");
       } else {
         this.hudObjective.textContent = level.subtitle;
+        this.hudObjective.classList.remove("ready");
       }
 
       const energyPct = Math.max(0, Math.min(100, (player.energy / player.maxEnergy) * 100));
