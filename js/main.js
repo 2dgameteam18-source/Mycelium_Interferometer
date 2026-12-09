@@ -94,7 +94,7 @@
       this._setupLevel(1);
 
       this._lastFrame = performance.now();
-      requestAnimationFrame((now) => this._loop(now));
+      this._rafId = requestAnimationFrame((now) => this._loop(now));
     }
 
     _bindInputs() {
@@ -180,6 +180,10 @@
     }
 
     destroy() {
+      if (this._rafId) {
+        cancelAnimationFrame(this._rafId);
+        this._rafId = null;
+      }
       window.removeEventListener("keydown", this._onKeyDown);
       window.removeEventListener("keyup", this._onKeyUp);
       window.removeEventListener("blur", this._onBlur);
@@ -692,13 +696,15 @@
     }
 
     _loop(now) {
-      const dt = Math.min(0.05, (now - this._lastFrame) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - this._lastFrame) / 1000));
       this._lastFrame = now;
 
-      this._update(dt);
-      this._render();
+      if (!document.hidden) {
+        this._update(dt);
+        this._render();
+      }
 
-      requestAnimationFrame((t) => this._loop(t));
+      this._rafId = requestAnimationFrame((t) => this._loop(t));
     }
   }
 

@@ -29,6 +29,24 @@
       this.hudEmpText = document.getElementById("hud-emp-text");
       this.hudBanner = document.getElementById("hud-banner");
       this.bannerTimer = 0;
+      this.currentScreen = "MENU";
+      this._hudCache = {
+        levelName: "",
+        objective: "",
+        objectiveReady: null,
+        energyPct: "",
+        energyLow: null,
+        energyText: "",
+        progressPct: "",
+        progressText: "",
+        nodesText: "",
+        switchesSignature: "",
+        empVisible: null,
+        empPct: "",
+        empImminent: null,
+        empText: ""
+      };
+      this._switchPillMap = new Map();
 
       this.soundBtns = [
         document.getElementById("btn-sound-toggle"),
@@ -144,6 +162,7 @@
     }
 
     showScreen(state) {
+      this.currentScreen = state;
       for (const key of Object.keys(this.screens)) {
         const el = this.screens[key];
         if (!el) continue;
@@ -195,59 +214,121 @@
     }
 
     updateHUD({ level, player, switchSystem, waveSystem, empCountdown }) {
-      this.hudLevelName.textContent = level.name;
-
-      const stats = waveSystem.getStats(level);
-      if (level.exitOpen) {
-        this.hudObjective.textContent = "Network harmonized! Enter the Exit Portal.";
-        this.hudObjective.classList.add("ready");
-      } else if (stats.alignedCount === stats.total) {
-        this.hudObjective.textContent = "All nodes aligned! Press SPACE to activate Interferometer.";
-        this.hudObjective.classList.add("ready");
-      } else {
-        this.hudObjective.textContent = level.subtitle;
-        this.hudObjective.classList.remove("ready");
+      const c = this._hudCache;
+      if (c.levelName !== level.name) {
+        c.levelName = level.name;
+        this.hudLevelName.textContent = level.name;
       }
 
-      const energyPct = Math.max(0, Math.min(100, (player.energy / player.maxEnergy) * 100));
-      this.hudEnergyBar.style.width = `${energyPct}%`;
-      this.hudEnergyBar.classList.toggle("low", energyPct <= 35);
-      this.hudEnergyText.textContent = `${Math.ceil(player.energy)} / ${player.maxEnergy}`;
+      const stats = waveSystem.getStats(level);
+      let nextObjective = level.subtitle;
+      let isReady = false;
+      if (level.exitOpen) {
+        nextObjective = "Network harmonized! Enter the Exit Portal.";
+        isReady = true;
+      } else if (stats.alignedCount === stats.total) {
+        nextObjective = "All nodes aligned! Press SPACE to activate Interferometer.";
+        isReady = true;
+      }
+      if (c.objective !== nextObjective) {
+        c.objective = nextObjective;
+        this.hudObjective.textContent = nextObjective;
+      }
+      if (c.objectiveReady !== isReady) {
+        c.objectiveReady = isReady;
+        this.hudObjective.classList.toggle("ready", isReady);
+      }
 
-      this.hudProgressBar.style.width = `${stats.percent}%`;
-      this.hudProgressText.textContent = `${stats.percent}%`;
-      this.hudNodesText.textContent = `${stats.stabilizedCount} / ${stats.total}`;
+      const energyPctNum = Math.max(0, Math.min(100, (player.energy / player.maxEnergy) * 100));
+      const energyPct = `${energyPctNum.toFixed(1)}%`;
+      const energyLow = energyPctNum <= 35;
+      const energyText = `${Math.ceil(player.energy)} / ${player.maxEnergy}`;
+      if (c.energyPct !== energyPct) {
+        c.energyPct = energyPct;
+        this.hudEnergyBar.style.width = energyPct;
+      }
+      if (c.energyLow !== energyLow) {
+        c.energyLow = energyLow;
+        this.hudEnergyBar.classList.toggle("low", energyLow);
+      }
+      if (c.energyText !== energyText) {
+        c.energyText = energyText;
+        this.hudEnergyText.textContent = energyText;
+      }
 
-      // Switch status pills
-      this.hudSwitches.innerHTML = "";
+      const progressPct = `${stats.percent}%`;
+      const nodesText = `${stats.stabilizedCount} / ${stats.total}`;
+      if (c.progressPct !== progressPct) {
+        c.progressPct = progressPct;
+        this.hudProgressBar.style.width = progressPct;
+        this.hudProgressText.textContent = progressPct;
+      }
+      if (c.nodesText !== nodesText) {
+        c.nodesText = nodesText;
+        this.hudNodesText.textContent = nodesText;
+      }
+
+      // Switch status pills (rebuild/update only when switch state changes)
+      let swSig = "";
       for (const sw of switchSystem.switches) {
         const opt = switchSystem.getActiveOrientation(sw);
-        const pill = document.createElement("div");
-        pill.className = "switch-pill";
-        if (sw.lockedTimer > 0) pill.classList.add("locked");
-        else if (opt.targetType === "spore") pill.classList.add("hazard");
-
-        const dot = document.createElement("span");
-        dot.className = "sw-dot";
-        const label = document.createElement("span");
-        label.textContent = sw.lockedTimer > 0
-          ? `${sw.id}: 🔒 ${sw.lockedTimer.toFixed(1)}s`
-          : `${sw.id}: ${opt.label}`;
-        pill.appendChild(dot);
-        pill.appendChild(label);
-        this.hudSwitches.appendChild(pill);
+        const lockTenths = sw.lockedTimer > 0 ? sw.lockedTimer.toFixed(1) : "0";
+        swSig += `${sw.id}:${opt.label}:${opt.targetType}:${lockTenths}|`;
+      }
+      if (c.switchesSignature !== swSig) {
+        c.switchesSignature = swSig;
+        if (this._switchPillMap.size !== switchSystem.switches.length) {
+          this.hudSwitches.innerHTML = "";
+          this._switchPillMap.clear();
+          for (const sw of switchSystem.switches) {
+            const pill = document.createElement("div");
+            pill.className = "switch-pill";
+            const dot = document.createElement("span");
+            dot.className = "sw-dot";
+            const label = document.createElement("span");
+            pill.appendChild(dot);
+            pill.appendChild(label);
+            this.hudSwitches.appendChild(pill);
+            this._switchPillMap.set(sw.id, { pill, label });
+          }
+        }
+        for (const sw of switchSystem.switches) {
+          const entry = this._switchPillMap.get(sw.id);
+          if (!entry) continue;
+          const opt = switchSystem.getActiveOrientation(sw);
+          const locked = sw.lockedTimer > 0;
+          entry.pill.classList.toggle("locked", locked);
+          entry.pill.classList.toggle("hazard", !locked && opt.targetType === "spore");
+          entry.label.textContent = locked
+            ? `${sw.id}: 🔒 ${sw.lockedTimer.toFixed(1)}s`
+            : `${sw.id}: ${opt.label}`;
+        }
       }
 
       // EMP HUD in Level 2
-      if (level.config.hasEMP) {
-        this.hudEmpPanel.classList.remove("hidden");
+      const hasEMP = Boolean(level.config.hasEMP);
+      if (c.empVisible !== hasEMP) {
+        c.empVisible = hasEMP;
+        this.hudEmpPanel.classList.toggle("hidden", !hasEMP);
+      }
+      if (hasEMP) {
         const frac = Math.max(0, Math.min(1, empCountdown / level.config.empInterval));
-        this.hudEmpBar.style.width = `${frac * 100}%`;
-        this.hudEmpPanel.classList.toggle("imminent", empCountdown <= 3.0);
+        const empPct = `${(frac * 100).toFixed(1)}%`;
+        const imminent = empCountdown <= 3.0;
         const recent = switchSystem.lastUsedSwitchId ? ` → ${switchSystem.lastUsedSwitchId}` : "";
-        this.hudEmpText.textContent = `${empCountdown.toFixed(1)}s${recent}`;
-      } else {
-        this.hudEmpPanel.classList.add("hidden");
+        const empText = `${empCountdown.toFixed(1)}s${recent}`;
+        if (c.empPct !== empPct) {
+          c.empPct = empPct;
+          this.hudEmpBar.style.width = empPct;
+        }
+        if (c.empImminent !== imminent) {
+          c.empImminent = imminent;
+          this.hudEmpPanel.classList.toggle("imminent", imminent);
+        }
+        if (c.empText !== empText) {
+          c.empText = empText;
+          this.hudEmpText.textContent = empText;
+        }
       }
     }
 
@@ -324,11 +405,12 @@
       const tick = (now) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        const t = now / 1000;
-        const w = canvas.width;
-        const h = canvas.height;
+        if (!document.hidden && this.currentScreen !== "PLAYING") {
+          const t = now / 1000;
+          const w = canvas.width;
+          const h = canvas.height;
 
-        ctx.clearRect(0, 0, w, h);
+          ctx.clearRect(0, 0, w, h);
 
         // Glowing background hyphae tendrils
         ctx.save();
@@ -365,6 +447,7 @@
           ctx.fill();
         }
         ctx.restore();
+        }
 
         requestAnimationFrame(tick);
       };
